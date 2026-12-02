@@ -1,0 +1,9 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=user.full_name %}Hello {{ name }},{% endblocktranslate %}
+
+{% blocktranslate with team=user.team %}Your account was approved. Welcome to the {{ team }} team!{% endblocktranslate %}
+
+{% translate "Log in here with your email and password:" %}
+{{ link }}
+
+TEDx Baghdad
+{% endautoescape %}

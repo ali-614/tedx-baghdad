@@ -1,6 +1,8 @@
-<div class="row g-3 mb-4">
-  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="stat-value">{{ stats.open }}</div><div class="text-muted small">Open tasks</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card stat-card stat-alert"><div class="card-body"><div class="stat-value">{{ stats.overdue }}</div><div class="text-muted small">Overdue</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="stat-value">{{ stats.due_soon }}</div><div class="text-muted small">Due soon</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="stat-value">{{ stats.done }}</div><div class="text-muted small">Done</div></div></div></div>
-</div>
+{% load i18n %}{# The row of numbers at the top of the dashboard. Each number opens the matching task list. #}
+<nav class="stat-strip" aria-label="{% translate 'Summary' %}">
+  <a class="stat" href="{{ tasks_url }}?status=open"><span class="stat-label">{% translate "Open tasks" %}</span><span class="stat-value">{{ stats.open }}</span></a>
+  <a class="stat{% if stats.overdue %} stat-alert{% endif %}" href="{{ tasks_url }}?overdue=on"><span class="stat-label">{% translate "Overdue" %}</span><span class="stat-value">{{ stats.overdue }}</span></a>
+  <a class="stat" href="{{ tasks_url }}?status=open"><span class="stat-label">{% translate "Due in 24 hours" %}</span><span class="stat-value">{{ stats.due_soon }}</span></a>
+  <a class="stat" href="{{ tasks_url }}?status=review"><span class="stat-label">{% translate "Waiting for review" %}</span><span class="stat-value">{{ stats.review }}</span></a>
+  <a class="stat" href="{{ tasks_url }}?status=done"><span class="stat-label">{% translate "Done" %}</span><span class="stat-value">{{ stats.done }}</span></a>
+</nav>

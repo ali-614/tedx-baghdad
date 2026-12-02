@@ -26,6 +26,11 @@ urlpatterns = [
         auth_views.PasswordResetCompleteView.as_view(template_name="accounts/password_reset_complete.html"),
         name="password_reset_complete",
     ),
+    # Self sign-up
+    path("signup/", views.signup_view, name="signup"),
+    path("signup/sent/", views.signup_done, name="signup_done"),
+    path("signup/requests/", views.SignupRequestListView.as_view(), name="signup_requests"),
+    path("signup/requests/<int:pk>/", views.review_signup, name="signup_review"),
     # Profile & members
     path("profile/", views.ProfileView.as_view(), name="profile"),
     path("members/", views.MemberListView.as_view(), name="member_list"),

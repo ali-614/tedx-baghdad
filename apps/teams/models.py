@@ -1,12 +1,13 @@
 from django.db import models
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 
 
 class Team(models.Model):
     """One of the organizing teams (e.g. Speakers, Media, Logistics)."""
 
-    name = models.CharField(max_length=80, unique=True)
-    description = models.TextField(blank=True, max_length=1000)
+    name = models.CharField(_("name"), max_length=80, unique=True)
+    description = models.TextField(_("description"), blank=True, max_length=1000)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

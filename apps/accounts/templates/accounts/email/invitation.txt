@@ -1,13 +1,13 @@
-{% autoescape off %}Hello {{ user.full_name }},
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=user.full_name %}Hello {{ name }},{% endblocktranslate %}
 
-{{ invited_by.full_name }} added you to the TEDx Baghdad volunteer task tracker.
+{% blocktranslate with name=invited_by.full_name %}{{ name }} added you to the TEDx Baghdad volunteer task tracker.{% endblocktranslate %}
 
-Choose your password here (the link works once and expires in 3 days):
+{% translate "Choose your password here (the link works once and expires in 3 days):" %}
 {{ link }}
 
-Your login is your email address: {{ user.email }}
+{% blocktranslate with email=user.email %}Your login is your email address: {{ email }}{% endblocktranslate %}
 
-If the link has expired, use "Forgot password?" on the login page.
+{% translate "If the link has expired, use “Forgot password?” on the login page." %}
 
 TEDx Baghdad
 {% endautoescape %}

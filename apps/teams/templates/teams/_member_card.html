@@ -5,8 +5,8 @@
       {% avatar member "md" %}
       <div class="min-w-0">
         <div class="fw-bold text-truncate">{{ member.full_name }}</div>
-        <div class="small text-muted text-truncate">{{ member.email }}</div>
-        {% if member.phone %}<div class="small text-muted">{{ member.phone }}</div>{% endif %}
+        <div class="small text-muted text-truncate" dir="ltr">{{ member.email }}</div>
+        {% if member.phone %}<div class="small text-muted" dir="ltr">{{ member.phone }}</div>{% endif %}
       </div>
     </div>
   </a>

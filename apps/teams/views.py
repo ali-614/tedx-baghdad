@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Count, Q
+from django.utils.translation import gettext as _
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from apps.accounts.models import Role
@@ -59,7 +60,7 @@ class TeamCreateView(LoginRequiredMixin, OrganizerRequiredMixin, CreateView):
     template_name = "teams/team_form.html"
 
     def form_valid(self, form):
-        messages.success(self.request, "Team created.")
+        messages.success(self.request, _("Team created."))
         return super().form_valid(form)
 
 
@@ -69,5 +70,5 @@ class TeamUpdateView(LoginRequiredMixin, OrganizerRequiredMixin, UpdateView):
     template_name = "teams/team_form.html"
 
     def form_valid(self, form):
-        messages.success(self.request, "Team saved.")
+        messages.success(self.request, _("Team saved."))
         return super().form_valid(form)

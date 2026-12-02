@@ -17,6 +17,10 @@ from datetime import timedelta
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
+from django.utils.dateformat import format as date_format
+from django.utils.functional import lazy
+from django.utils.text import format_lazy
+from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Role, User
 from apps.notifications.models import Notification
@@ -44,11 +48,11 @@ def send_deadline_reminders(now=None) -> ReminderResult:
         for task in overdue:
             leaders = User.objects.filter(team_id=task.team_id, role=Role.LEADER, is_active=True)
             assignees = list(task.assignees.all())
-            names = ", ".join(u.full_name for u in assignees) or "nobody"
+            names = ", ".join(u.full_name for u in assignees) or "—"
             notify(
                 [*assignees, *leaders],
                 Notification.Kind.OVERDUE,
-                f"Overdue: {task.title} (assigned to {names})",
+                format_lazy(_("Overdue: {title} (assigned to {names})"), title=task.title, names=names),
                 task=task,
             )
             # An overdue task no longer needs a "due soon" reminder either.
@@ -62,11 +66,12 @@ def send_deadline_reminders(now=None) -> ReminderResult:
             due_at__gt=now, due_at__lte=window_end, due_soon_reminded_at__isnull=True
         )
         for task in due_soon:
-            local_due = timezone.localtime(task.due_at).strftime("%a %d %b, %H:%M")
+            # Lazy so the weekday and month come out in each recipient's language.
+            local_due = lazy(date_format, str)(timezone.localtime(task.due_at), "D j M, H:i")
             notify(
                 task.assignees.all(),
                 Notification.Kind.DUE_SOON,
-                f"Deadline soon: {task.title} is due {local_due}",
+                format_lazy(_("Deadline soon: {title} is due {due}"), title=task.title, due=local_due),
                 task=task,
             )
             task.due_soon_reminded_at = now

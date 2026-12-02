@@ -1,8 +1,9 @@
 {% extends "base_minimal.html" %}
-{% block title %}You don't have access{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "You don't have access" %}{% endblock %}
 {% block content %}
   <h1 class="display-4 fw-bold text-danger">403</h1>
-  <h2 class="h4">You don't have access</h2>
-  <p class="text-muted">This page is only available to team leaders or organizers.</p>
-  <a class="btn btn-primary" href="/">Back to the dashboard</a>
+  <h2 class="h4">{% translate "You don't have access" %}</h2>
+  <p class="text-muted">{% translate "This page is only available to team leaders or organizers." %}</p>
+  <a class="btn btn-primary" href="/">{% translate "Back to the dashboard" %}</a>
 {% endblock %}

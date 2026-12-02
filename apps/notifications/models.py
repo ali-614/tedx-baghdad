@@ -1,16 +1,19 @@
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 
 
 class Notification(models.Model):
     """An in-app notification (the bell in the top bar)."""
 
     class Kind(models.TextChoices):
-        TASK_ASSIGNED = "task_assigned", "Task assigned"
-        TASK_UPDATED = "task_updated", "Task updated"
-        FOLLOW_UP = "follow_up", "New follow-up"
-        DUE_SOON = "due_soon", "Deadline soon"
-        OVERDUE = "overdue", "Overdue"
+        TASK_ASSIGNED = "task_assigned", _("Task assigned")
+        TASK_UPDATED = "task_updated", _("Task updated")
+        FOLLOW_UP = "follow_up", _("New follow-up")
+        DUE_SOON = "due_soon", _("Deadline soon")
+        OVERDUE = "overdue", _("Overdue")
+        SIGNUP = "signup", _("New sign-up")
 
     recipient = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"
@@ -35,4 +38,6 @@ class Notification(models.Model):
         """Where clicking the notification goes. Always an internal URL."""
         if self.task_id:
             return self.task.get_absolute_url()
+        if self.kind == self.Kind.SIGNUP:
+            return reverse("accounts:signup_requests")
         return ""

@@ -12,14 +12,23 @@ from django.conf import settings
 from django.core.mail import EmailMessage, get_connection
 from django.db import transaction
 from django.template.loader import render_to_string
+from django.urls import reverse
+from django.utils import translation
+from django.utils.translation import gettext as _
 
 from .models import Notification
 
 logger = logging.getLogger(__name__)
 
 
-def notify(recipients: Iterable, kind: str, message: str, task=None, exclude=None) -> list[Notification]:
-    """Create one notification per recipient (deduplicated, inactive users skipped)."""
+def notify(recipients: Iterable, kind: str, message, task=None, exclude=None) -> list[Notification]:
+    """
+    Create one notification per recipient (deduplicated, inactive users skipped).
+
+    `message` should be a lazy translation, e.g.
+        format_lazy(_("New task: {title}"), title=task.title)
+    so each person gets it in their own language (User.language).
+    """
     seen, unique = set(), []
     for user in recipients:
         if user is None or not user.is_active or user.pk in seen:
@@ -29,28 +38,35 @@ def notify(recipients: Iterable, kind: str, message: str, task=None, exclude=Non
         seen.add(user.pk)
         unique.append(user)
 
-    notifications = Notification.objects.bulk_create(
-        [Notification(recipient=u, kind=kind, message=message[:255], task=task) for u in unique]
-    )
-    email_to = [u for u in unique if u.email_notifications]
-    if email_to:
-        transaction.on_commit(lambda: _send_emails(email_to, message, task))
+    notifications, emails = [], []
+    for user in unique:
+        with translation.override(user.language):
+            text = str(message)[:255]
+            notification = Notification(recipient=user, kind=kind, message=text, task=task)
+            notifications.append(notification)
+            if user.email_notifications:
+                emails.append(_build_email(user, text, notification))
+
+    Notification.objects.bulk_create(notifications)
+    if emails:
+        transaction.on_commit(lambda: _send(emails))
     return notifications
 
 
-def _send_emails(users, message: str, task) -> None:
-    link = f"{settings.SITE_URL}{task.get_absolute_url()}" if task else settings.SITE_URL
-    emails = [
-        EmailMessage(
-            subject=f"TEDx Baghdad tasks: {message}"[:150],
-            body=render_to_string(
-                "notifications/email/notification.txt",
-                {"user": u, "message": message, "task": task, "link": link},
-            ),
-            to=[u.email],  # one email per person: addresses are never shared
-        )
-        for u in users
-    ]
+def _build_email(user, text: str, notification: Notification) -> EmailMessage:
+    """Render one email in the recipient's language (called inside translation.override)."""
+    link = f"{settings.SITE_URL}{notification.target_url or reverse('notifications:list')}"
+    return EmailMessage(
+        subject=(_("TEDx Baghdad tasks") + ": " + text)[:150],
+        body=render_to_string(
+            "notifications/email/notification.txt",
+            {"user": user, "message": text, "task": notification.task, "link": link},
+        ),
+        to=[user.email],  # one email per person: addresses are never shared
+    )
+
+
+def _send(emails: list[EmailMessage]) -> None:
     try:
         with get_connection() as connection:
             connection.send_messages(emails)

@@ -1,28 +1,28 @@
 {% extends "base.html" %}
-{% load members %}
-{% block title %}Members{% endblock %}
+{% load members i18n %}
+{% block title %}{% translate "Members" %}{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-  <h1 class="page-title h3 mb-0">Members</h1>
-  {% if can_add %}<a class="btn btn-primary" href="{% url 'accounts:member_create' %}">Add member</a>{% endif %}
+  <h1 class="page-title h3 mb-0">{% translate "Members" %}</h1>
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'accounts:member_create' %}">{% translate "Add member" %}</a>{% endif %}
 </div>
 
 <form method="get" class="row g-2 mb-4">
-  <div class="col-md-5"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search by name or email" maxlength="100"></div>
+  <div class="col-md-5"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="{% translate 'Search by name or email' %}" maxlength="100"></div>
   <div class="col-md-3">
     <select class="form-select" name="team">
-      <option value="">All teams</option>
+      <option value="">{% translate "All teams" %}</option>
       {% for team in teams %}<option value="{{ team.pk }}"{% if selected_team == team.pk|stringformat:"d" %} selected{% endif %}>{{ team.name }}</option>{% endfor %}
     </select>
   </div>
   <div class="col-md-2">
     <select class="form-select" name="role">
-      <option value="">All roles</option>
+      <option value="">{% translate "All roles" %}</option>
       {% for value, label in roles %}<option value="{{ value }}"{% if selected_role == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
   </div>
-  <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
-  {% if user.is_organizer %}<div class="col-12"><a class="small" href="?inactive=1">Show deactivated members</a></div>{% endif %}
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">{% translate "Filter" %}</button></div>
+  {% if user.is_organizer %}<div class="col-12"><a class="small" href="?inactive=1">{% translate "Show deactivated members" %}</a></div>{% endif %}
 </form>
 
 <div class="row g-3">
@@ -33,15 +33,15 @@
         {% avatar member "md" %}
         <div class="min-w-0">
           <div class="fw-bold text-truncate">{{ member.full_name }}</div>
-          <div class="small text-muted text-truncate">{{ member.email }}</div>
-          {% if member.phone %}<div class="small text-muted">{{ member.phone }}</div>{% endif %}
-          <div class="small"><span class="badge text-bg-dark">{{ member.get_role_display }}</span> {{ member.team|default:"" }}</div>
+          <div class="small text-muted text-truncate" dir="ltr">{{ member.email }}</div>
+          {% if member.phone %}<div class="small text-muted" dir="ltr">{{ member.phone }}</div>{% endif %}
+          <div class="small"><span class="badge text-bg-dark">{{ member.get_role_display }}</span> {{ member.team|default:"" }}{% if member.signup_pending %} <span class="badge text-bg-warning">{% translate "Waiting for approval" %}</span>{% endif %}</div>
         </div>
       </div>
     </a>
   </div>
   {% empty %}
-  <p class="text-muted">No members found.</p>
+  <p class="text-muted">{% translate "No members found." %}</p>
   {% endfor %}
 </div>
 {% include "includes/pagination.html" %}

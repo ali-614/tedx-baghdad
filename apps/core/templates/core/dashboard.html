@@ -1,43 +1,36 @@
 {% extends "base.html" %}
-{% block title %}Dashboard{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Dashboard" %}{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+{% url "tasks:list" as tasks_url %}
+<header class="dash-header">
   <div>
-    <h1 class="page-title h3 mb-0">Hello, {{ user.get_short_name }}</h1>
+    <p class="dash-eyebrow">{% now "l j F Y" %}{% if user.team %} · {{ user.team }}{% endif %}</p>
+    <h1 class="dash-title">{% blocktranslate with name=user.get_short_name %}Hello, {{ name }}{% endblocktranslate %}</h1>
   </div>
-  {% if can_create %}<a class="btn btn-primary" href="{% url 'tasks:create' %}">New task</a>{% endif %}
-</div>
-
-{% if stats %}{% include "core/_stats.html" %}{% endif %}
-
-<h2 class="h5 fw-bold">My open tasks</h2>
-{% include "tasks/_task_table.html" with tasks=my_tasks empty_text="Nothing assigned to you right now." %}
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{{ tasks_url }}">{% translate "All tasks" %}</a>
+    {% if can_create %}<a class="btn btn-primary" href="{% url 'tasks:create' %}">{% translate "New task" %}</a>{% endif %}
+  </div>
+</header>
 
 {% if stats %}
-  <h2 class="h5 fw-bold">Waiting for your review</h2>
-  {% include "tasks/_task_table.html" with tasks=review_tasks empty_text="Nothing to review." %}
-  <h2 class="h5 fw-bold">Overdue{% if not user.is_organizer %} in {{ user.team }}{% endif %}</h2>
-  {% include "tasks/_task_table.html" with tasks=overdue_tasks empty_text="No overdue tasks. Great work!" %}
-  <h2 class="h5 fw-bold">Due in the next day</h2>
-  {% include "tasks/_task_table.html" with tasks=due_soon_tasks empty_text="Nothing due soon." %}
-{% endif %}
-
-{% if team_overview %}
-<h2 class="h5 fw-bold">All teams</h2>
-<div class="card mb-4"><div class="table-responsive">
-  <table class="table align-middle mb-0">
-    <thead><tr><th>Team</th><th>Open</th><th>Overdue</th><th>Done</th></tr></thead>
-    <tbody>
-    {% for team in team_overview %}
-      <tr>
-        <td><a href="{{ team.get_absolute_url }}">{{ team.name }}</a></td>
-        <td>{{ team.open_count }}</td>
-        <td class="{% if team.overdue_count %}deadline-overdue{% endif %}">{{ team.overdue_count }}</td>
-        <td>{{ team.done_count }}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-</div></div>
+  {# Leaders and organizers: numbers on top, what needs attention on the left, own work on the right. #}
+  {% include "core/_stats.html" %}
+  <div class="row gx-4">
+    <div class="col-lg-8">
+      {% include "core/_task_panel.html" with title=_("Waiting for your review") tasks=review_tasks count=stats.review url=tasks_url|add:"?status=review" empty_text=_("Nothing to review.") show_team=user.is_organizer %}
+      {% if user.is_organizer %}{% translate "Overdue" as overdue_title %}{% else %}{% blocktranslate with team=user.team asvar overdue_title %}Overdue in {{ team }}{% endblocktranslate %}{% endif %}
+      {% include "core/_task_panel.html" with title=overdue_title tasks=overdue_tasks count=stats.overdue url=tasks_url|add:"?overdue=on" empty_text=_("No overdue tasks. Great work!") show_team=user.is_organizer %}
+      {% include "core/_task_panel.html" with title=_("Due in the next day") tasks=due_soon_tasks count=stats.due_soon url=tasks_url|add:"?status=open" empty_text=_("Nothing due soon.") show_team=user.is_organizer %}
+    </div>
+    <div class="col-lg-4">
+      {% include "core/_task_panel.html" with title=_("My open tasks") tasks=my_tasks count=my_count url=tasks_url|add:"?mine=on&status=open" empty_text=_("Nothing assigned to you right now.") compact=True %}
+      {% if team_overview %}{% include "core/_team_overview.html" %}{% endif %}
+    </div>
+  </div>
+{% else %}
+  {# Volunteers: just their own work. #}
+  {% include "core/_task_panel.html" with title=_("My open tasks") tasks=my_tasks count=my_count url=tasks_url|add:"?mine=on&status=open" empty_text=_("Nothing assigned to you right now.") %}
 {% endif %}
 {% endblock %}

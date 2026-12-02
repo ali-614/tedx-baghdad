@@ -40,6 +40,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",  # picks Arabic or English for each request
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -61,7 +62,9 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "django.template.context_processors.i18n",
                 "apps.notifications.context_processors.unread_notifications",
+                "apps.accounts.context_processors.pending_signups",
             ],
         },
     },
@@ -115,7 +118,17 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 
 # --- Internationalisation -----------------------------------------------------
 
-LANGUAGE_CODE = "en-us"
+from django.utils.translation import gettext_lazy as _  # noqa: E402
+
+# The interface is available in English and Arabic (right-to-left).
+# Translations live in locale/ar/LC_MESSAGES/django.po (see README "Translations").
+LANGUAGE_CODE = "en"
+LANGUAGES = [("en", _("English")), ("ar", _("Arabic"))]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+LANGUAGE_COOKIE_NAME = "tedx_language"
+LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
+LANGUAGE_COOKIE_SAMESITE = "Lax"
+LANGUAGE_COOKIE_HTTPONLY = True
 TIME_ZONE = "Asia/Baghdad"
 USE_I18N = True
 USE_TZ = True
@@ -157,6 +170,13 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 # Public base URL, used to build absolute links inside emails.
 SITE_URL = env("SITE_URL", default="http://localhost:8000").rstrip("/")
+
+# --- Self sign-up -------------------------------------------------------------
+
+# People can ask for an account on the login page. The account stays inactive
+# until a leader of the chosen team (or an organizer) approves it.
+# At most this many sign-up requests per IP address per hour:
+SIGNUP_MAX_PER_HOUR = env.int("SIGNUP_MAX_PER_HOUR", default=20)
 
 # --- Reminders ----------------------------------------------------------------
 

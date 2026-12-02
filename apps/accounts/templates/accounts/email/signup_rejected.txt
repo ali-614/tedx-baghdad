@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Hello {{ name }},{% endblocktranslate %}
+
+{% translate "Your request to join the TEDx Baghdad task tracker was not approved. If you think this is a mistake, please contact your team leader." %}
+
+TEDx Baghdad
+{% endautoescape %}

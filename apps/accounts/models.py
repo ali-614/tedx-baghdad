@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
@@ -7,17 +8,18 @@ from django.db import models
 from django.db.models.functions import Lower
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 phone_validator = RegexValidator(
     regex=r"^\+?[0-9][0-9 \-]{6,19}$",
-    message="Enter a valid phone number, e.g. +964 770 123 4567.",
+    message=_("Enter a valid phone number, e.g. +964 770 123 4567."),
 )
 
 
 class Role(models.TextChoices):
-    ORGANIZER = "organizer", "Organizer"
-    LEADER = "leader", "Team leader"
-    VOLUNTEER = "volunteer", "Volunteer"
+    ORGANIZER = "organizer", _("Organizer")
+    LEADER = "leader", _("Team leader")
+    VOLUNTEER = "volunteer", _("Volunteer")
 
 
 def avatar_upload_path(instance, filename):
@@ -60,21 +62,33 @@ class User(AbstractBaseUser, PermissionsMixin):
       * volunteer - sees their team's tasks, updates the ones assigned to them
     """
 
-    email = models.EmailField(unique=True)
-    full_name = models.CharField(max_length=120)
-    phone = models.CharField(max_length=20, blank=True, validators=[phone_validator])
-    avatar = models.ImageField(upload_to=avatar_upload_path, blank=True)
-    role = models.CharField(max_length=20, choices=Role.choices, default=Role.VOLUNTEER)
+    email = models.EmailField(_("email"), unique=True)
+    full_name = models.CharField(_("full name"), max_length=120)
+    phone = models.CharField(_("phone"), max_length=20, blank=True, validators=[phone_validator])
+    avatar = models.ImageField(_("photo"), upload_to=avatar_upload_path, blank=True)
+    role = models.CharField(_("role"), max_length=20, choices=Role.choices, default=Role.VOLUNTEER)
     team = models.ForeignKey(
         "teams.Team",
+        verbose_name=_("team"),
         on_delete=models.PROTECT,
         null=True,
         blank=True,
         related_name="members",
     )
-    email_notifications = models.BooleanField(default=True, help_text="Also send notifications by email.")
+    email_notifications = models.BooleanField(
+        _("email notifications"), default=True, help_text=_("Also send notifications by email.")
+    )
+    language = models.CharField(
+        _("language"),
+        max_length=5,
+        choices=settings.LANGUAGES,
+        default="en",
+        help_text=_("Language of the emails you receive. Updated when you switch language."),
+    )
 
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField(_("active"), default=True)
+    # True while a self sign-up waits for a team leader or organizer (see accounts/signup.py).
+    signup_pending = models.BooleanField(default=False, editable=False)
     is_staff = models.BooleanField(default=False, help_text="Can open the Django admin site.")
     date_joined = models.DateTimeField(default=timezone.now)
 
@@ -100,7 +114,15 @@ class User(AbstractBaseUser, PermissionsMixin):
         super().clean()
         self.email = (self.email or "").strip().lower()
         if self.role in (Role.LEADER, Role.VOLUNTEER) and not self.team_id:
-            raise ValidationError({"team": "Team leaders and volunteers must belong to a team."})
+            raise ValidationError({"team": _("Team leaders and volunteers must belong to a team.")})
+
+    def save(self, *args, **kwargs):
+        # Once an account is active it is no longer a pending sign-up.
+        if self.is_active:
+            self.signup_pending = False
+            if kwargs.get("update_fields") is not None and "is_active" in kwargs["update_fields"]:
+                kwargs["update_fields"] = {*kwargs["update_fields"], "signup_pending"}
+        super().save(*args, **kwargs)
 
     # --- Role helpers (use these instead of comparing strings) -------------
 

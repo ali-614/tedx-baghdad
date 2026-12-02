@@ -1,17 +1,19 @@
-{% load members %}
+{% load members i18n %}
 {% comment %}
   Clickable profile photo. Clicking the photo opens the file chooser; the
   chosen photo is previewed and the form is saved right away.
   The behaviour is in static/js/avatar-picker.js, the look in static/css/tedx.css.
   The photo is still checked and re-encoded on the server (apps/accounts/images.py).
-  Needs: field = the form's "avatar" field, member = whose photo it is.
+  Needs: field = the form's "avatar" field, member = whose photo it is (or nothing
+  for a new account), max_bytes. Optional: autosave=False to only preview the photo
+  and send it with the rest of the form (used on the sign-up page).
 {% endcomment %}
-<div class="avatar-picker" data-avatar-picker data-max-bytes="{{ max_bytes }}">
+<div class="avatar-picker" data-avatar-picker data-max-bytes="{{ max_bytes }}"{% if autosave is False %} data-autosave="false"{% endif %}>
   <input type="file" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
          accept="image/jpeg,image/png,image/webp" class="visually-hidden">
-  <label for="{{ field.id_for_label }}" class="avatar-picker-button" title="Change photo">
-    <span data-avatar-preview>{% avatar member "lg" %}</span>
-    <span class="avatar-picker-overlay">Change photo</span>
+  <label for="{{ field.id_for_label }}" class="avatar-picker-button" title="{% translate 'Change photo' %}">
+    <span data-avatar-preview>{% if member %}{% avatar member "lg" %}{% else %}<span class="avatar avatar-lg avatar-empty" aria-hidden="true"></span>{% endif %}</span>
+    <span class="avatar-picker-overlay" data-saving-text="{% translate 'Saving…' %}" data-too-big-text="{% translate 'This photo is too big. The limit is 2 MB.' %}">{% translate "Change photo" %}</span>
   </label>
   <div class="avatar-picker-error text-danger small" data-avatar-error role="alert">{% for error in field.errors %}{{ error }} {% endfor %}</div>
 </div>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load members %}
+{% load members i18n %}
 {% block title %}{{ task.title }}{% endblock %}
 {% block content %}
 <div class="row g-4">
@@ -9,14 +9,14 @@
         <h1 class="h3 fw-bold mb-2">{{ task.title }}</h1>
         <div>{% include "tasks/_status_badge.html" %}</div>
       </div>
-      {% if task.description %}<p class="pre-line">{{ task.description }}</p>{% else %}<p class="text-muted">No description.</p>{% endif %}
+      {% if task.description %}<p class="pre-line">{{ task.description }}</p>{% else %}<p class="text-muted">{% translate "No description." %}</p>{% endif %}
       {% if can_edit %}
-        <a class="btn btn-sm btn-outline-primary" href="{% url 'tasks:update' task.pk %}">Edit</a>
-        <a class="btn btn-sm btn-outline-danger" href="{% url 'tasks:delete' task.pk %}">Delete</a>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'tasks:update' task.pk %}">{% translate "Edit" %}</a>
+        <a class="btn btn-sm btn-outline-danger" href="{% url 'tasks:delete' task.pk %}">{% translate "Delete" %}</a>
       {% endif %}
     </div></div>
 
-    <h2 class="h5 fw-bold">Follow-ups</h2>
+    <h2 class="h5 fw-bold">{% translate "Follow-ups" %}</h2>
     <div class="card mb-4"><div class="card-body">
       {% if follow_ups %}
       <div class="timeline mb-3">
@@ -24,23 +24,23 @@
         <div class="timeline-item">
           <div class="d-flex align-items-center gap-2">
             {% avatar item.author "sm" %}
-            <strong>{{ item.author.full_name|default:"Former member" }}</strong>
+            <strong>{% if item.author %}{{ item.author.full_name }}{% else %}{% translate "Former member" %}{% endif %}</strong>
             <span class="text-muted small">{{ item.created_at|date:"j M Y, H:i" }}</span>
-            {% if item.new_status %}<span class="badge status-{{ item.new_status }}">→ {{ item.get_new_status_display }}</span>{% endif %}
+            {% if item.new_status %}<span class="badge status-{{ item.new_status }}">{% if LANGUAGE_BIDI %}←{% else %}→{% endif %} {{ item.get_new_status_display }}</span>{% endif %}
           </div>
           <div class="pre-line mt-1">{{ item.body }}</div>
         </div>
         {% endfor %}
       </div>
       {% else %}
-      <p class="text-muted">No follow-ups yet.</p>
+      <p class="text-muted">{% translate "No follow-ups yet." %}</p>
       {% endif %}
 
       {% if form %}
       <form method="post" action="{% url 'tasks:detail' task.pk %}">
         {% csrf_token %}
         {% include "includes/form.html" with form=form %}
-        <button type="submit" class="btn btn-primary">Post follow-up</button>
+        <button type="submit" class="btn btn-primary">{% translate "Post follow-up" %}</button>
       </form>
       {% endif %}
     </div></div>
@@ -49,18 +49,18 @@
   <div class="col-lg-4">
     <div class="card mb-3"><div class="card-body">
       <dl class="mb-0">
-        <dt>Assigned to</dt>
+        <dt>{% translate "Assigned to" %}</dt>
         <dd>
           {% for member in task.assignees.all %}
             <a href="{{ member.get_absolute_url }}" class="d-flex align-items-center gap-2 mb-1">{% avatar member "sm" %} {{ member.full_name }}</a>
-          {% empty %}<span class="text-muted">Nobody</span>{% endfor %}
+          {% empty %}<span class="text-muted">{% translate "Nobody" %}</span>{% endfor %}
         </dd>
-        <dt>Team</dt><dd><a href="{{ task.team.get_absolute_url }}">{{ task.team }}</a></dd>
-        <dt>Priority</dt><dd class="{% if task.priority == 'high' %}priority-high{% endif %}">{{ task.get_priority_display }}</dd>
-        <dt>Timeline</dt>
-        <dd>{% if task.start_date %}{{ task.start_date|date:"j M Y" }} → {% endif %}{% include "tasks/_deadline.html" %}</dd>
-        {% if task.completed_at %}<dt>Completed</dt><dd>{{ task.completed_at|date:"j M Y, H:i" }}</dd>{% endif %}
-        <dt>Given by</dt><dd>{{ task.created_by.full_name|default:"—" }}, {{ task.created_at|date:"j M Y" }}</dd>
+        <dt>{% translate "Team" %}</dt><dd><a href="{{ task.team.get_absolute_url }}">{{ task.team }}</a></dd>
+        <dt>{% translate "Priority" %}</dt><dd class="{% if task.priority == 'high' %}priority-high{% endif %}">{{ task.get_priority_display }}</dd>
+        <dt>{% translate "Timeline" %}</dt>
+        <dd>{% if task.start_date %}{{ task.start_date|date:"j M Y" }} {% if LANGUAGE_BIDI %}←{% else %}→{% endif %} {% endif %}{% include "tasks/_deadline.html" %}</dd>
+        {% if task.completed_at %}<dt>{% translate "Completed" %}</dt><dd>{{ task.completed_at|date:"j M Y, H:i" }}</dd>{% endif %}
+        <dt>{% translate "Given by" %}</dt><dd>{{ task.created_by.full_name|default:"—" }}, {{ task.created_at|date:"j M Y" }}</dd>
       </dl>
     </div></div>
     {% if allowed_statuses %}
@@ -69,21 +69,21 @@
       {% csrf_token %}
       {% if can_edit %}
         {% if task.status == "done" %}
-          <button class="btn btn-outline-secondary" type="submit" name="status" value="in_progress">Reopen task</button>
+          <button class="btn btn-outline-secondary" type="submit" name="status" value="in_progress">{% translate "Reopen task" %}</button>
         {% elif task.status == "review" %}
-          <button class="btn btn-primary" type="submit" name="status" value="done">Approve and mark as done</button>
-          <button class="btn btn-outline-secondary" type="submit" name="status" value="in_progress">Send back for more work</button>
+          <button class="btn btn-primary" type="submit" name="status" value="done">{% translate "Approve and mark as done" %}</button>
+          <button class="btn btn-outline-secondary" type="submit" name="status" value="in_progress">{% translate "Send back for more work" %}</button>
         {% else %}
-          <button class="btn btn-primary" type="submit" name="status" value="done">Mark as done</button>
+          <button class="btn btn-primary" type="submit" name="status" value="done">{% translate "Mark as done" %}</button>
         {% endif %}
       {% elif "review" in allowed_statuses %}
-        <button class="btn btn-primary" type="submit" name="status" value="review">I finished: send for review</button>
-        <div class="form-text text-center">Your team leader checks it and marks it done.</div>
+        <button class="btn btn-primary" type="submit" name="status" value="review">{% translate "I finished: send for review" %}</button>
+        <div class="form-text text-center">{% translate "Your team leader checks it and marks it done." %}</div>
       {% endif %}
     </form>
     {% endif %}
     {% if task.status == "review" and not can_edit %}
-      <div class="alert alert-secondary small mt-2 mb-0">Waiting for a team leader to review this task.</div>
+      <div class="alert alert-secondary small mt-2 mb-0">{% translate "Waiting for a team leader to review this task." %}</div>
     {% endif %}
   </div>
 </div>

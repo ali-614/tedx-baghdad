@@ -1,14 +1,14 @@
-{% autoescape off %}Hello {{ user.full_name }},
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=user.full_name %}Hello {{ name }},{% endblocktranslate %}
 
 {{ message }}
 {% if task %}
-Task:     {{ task.title }}
-Team:     {{ task.team }}
-Deadline: {{ task.due_at|date:"D j M Y, H:i" }}
-Status:   {{ task.get_status_display }}
+{% translate "Task" %}: {{ task.title }}
+{% translate "Team" %}: {{ task.team }}
+{% translate "Deadline" %}: {{ task.due_at|date:"D j M Y, H:i" }}
+{% translate "Status" %}: {{ task.get_status_display }}
 {% endif %}
-Open it here: {{ link }}
+{% translate "Open it here:" %} {{ link }}
 
-You can turn off these emails on your profile page.
+{% translate "You can turn off these emails on your profile page." %}
 TEDx Baghdad
 {% endautoescape %}

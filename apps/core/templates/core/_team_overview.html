@@ -1,0 +1,23 @@
+{% load i18n %}{# Organizers: every team's tasks at a glance. The bar shows the share of tasks that are done. #}
+<section class="panel">
+  <header class="panel-header">
+    <h2 class="panel-title">{% translate "All teams" %}</h2>
+    <a class="panel-link" href="{% url 'teams:list' %}">{% translate "View all" %}</a>
+  </header>
+  <table class="table table-sm align-middle mb-0 team-table">
+    <thead><tr><th>{% translate "Team" %}</th><th class="text-end">{% translate "Open" %}</th><th class="text-end">{% translate "Overdue" %}</th><th class="text-end">{% translate "Done" %}</th></tr></thead>
+    <tbody>
+    {% for team in team_overview %}
+      <tr>
+        <td>
+          <a class="task-row-title" href="{{ team.get_absolute_url }}">{{ team.name }}</a>
+          <progress class="team-progress" value="{{ team.done_count }}" max="{{ team.total_count|default:1 }}">{{ team.done_count }}/{{ team.total_count }}</progress>
+        </td>
+        <td class="text-end">{{ team.open_count }}</td>
+        <td class="text-end{% if team.overdue_count %} deadline-overdue{% endif %}">{{ team.overdue_count }}</td>
+        <td class="text-end">{{ team.done_count }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>

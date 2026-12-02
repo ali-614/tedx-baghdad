@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 class TaskQuerySet(models.QuerySet):
@@ -33,24 +34,27 @@ class Task(models.Model):
     """A piece of work a team leader gives to one or more members of their team."""
 
     class Status(models.TextChoices):
-        TODO = "todo", "To do"
-        IN_PROGRESS = "in_progress", "In progress"
-        BLOCKED = "blocked", "Blocked"
-        REVIEW = "review", "Waiting for review"  # volunteer finished; a leader checks it
-        DONE = "done", "Done"
+        TODO = "todo", _("To do")
+        IN_PROGRESS = "in_progress", _("In progress")
+        BLOCKED = "blocked", _("Blocked")
+        REVIEW = "review", _("Waiting for review")  # volunteer finished; a leader checks it
+        DONE = "done", _("Done")
 
     class Priority(models.TextChoices):
-        LOW = "low", "Low"
-        NORMAL = "normal", "Normal"
-        HIGH = "high", "High"
+        LOW = "low", _("Low")
+        NORMAL = "normal", _("Normal")
+        HIGH = "high", _("High")
 
-    title = models.CharField(max_length=200)
-    description = models.TextField(blank=True, max_length=5000)
-    team = models.ForeignKey("teams.Team", on_delete=models.PROTECT, related_name="tasks")
+    title = models.CharField(_("title"), max_length=200)
+    description = models.TextField(_("description"), blank=True, max_length=5000)
+    team = models.ForeignKey(
+        "teams.Team", verbose_name=_("team"), on_delete=models.PROTECT, related_name="tasks"
+    )
     assignees = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
+        verbose_name=_("assigned volunteers"),
         related_name="assigned_tasks",
-        help_text="Volunteers working on this task. They must be members of the task's team.",
+        help_text=_("Pick one or more members of the task's team."),
     )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -60,11 +64,13 @@ class Task(models.Model):
     )
 
     # Timeline
-    start_date = models.DateField(null=True, blank=True)
-    due_at = models.DateTimeField("deadline")
+    start_date = models.DateField(_("start date"), null=True, blank=True)
+    due_at = models.DateTimeField(_("deadline"))
 
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.TODO)
-    priority = models.CharField(max_length=10, choices=Priority.choices, default=Priority.NORMAL)
+    status = models.CharField(_("status"), max_length=20, choices=Status.choices, default=Status.TODO)
+    priority = models.CharField(
+        _("priority"), max_length=10, choices=Priority.choices, default=Priority.NORMAL
+    )
     completed_at = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -92,7 +98,7 @@ class Task(models.Model):
     def clean(self):
         super().clean()
         if self.start_date and self.due_at and self.start_date > timezone.localdate(self.due_at):
-            raise ValidationError({"start_date": "The start date must be on or before the deadline."})
+            raise ValidationError({"start_date": _("The start date must be on or before the deadline.")})
 
     def is_assigned_to(self, user) -> bool:
         # Iterating .all() reuses prefetched assignees instead of a new query.
@@ -136,8 +142,10 @@ class FollowUp(models.Model):
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="follow_ups"
     )
-    body = models.TextField(max_length=2000)
-    new_status = models.CharField(max_length=20, choices=Task.Status.choices, blank=True)
+    body = models.TextField(_("follow-up"), max_length=2000)
+    new_status = models.CharField(
+        _("change status to"), max_length=20, choices=Task.Status.choices, blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -3,6 +3,9 @@ Business actions on tasks. Views call these; they handle saving and
 notifying the right people, so the rules are in one place and tested.
 """
 
+from django.utils.text import format_lazy
+from django.utils.translation import gettext_lazy as _
+
 from apps.accounts.models import Role, User
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
@@ -22,7 +25,7 @@ def create_task(form, created_by: User) -> Task:
     notify(
         task.assignees.all(),
         Notification.Kind.TASK_ASSIGNED,
-        f"New task from {created_by.full_name}: {task.title}",
+        format_lazy(_("New task from {name}: {title}"), name=created_by.full_name, title=task.title),
         task=task,
         exclude=created_by,
     )
@@ -51,7 +54,7 @@ def update_task(form, edited_by: User) -> Task:
         notify(
             added,
             Notification.Kind.TASK_ASSIGNED,
-            f"{edited_by.full_name} assigned you: {task.title}",
+            format_lazy(_("{name} assigned you: {title}"), name=edited_by.full_name, title=task.title),
             task=task,
             exclude=edited_by,
         )
@@ -59,7 +62,7 @@ def update_task(form, edited_by: User) -> Task:
         notify(
             kept,
             Notification.Kind.TASK_UPDATED,
-            f"{edited_by.full_name} updated your task: {task.title}",
+            format_lazy(_("{name} updated your task: {title}"), name=edited_by.full_name, title=task.title),
             task=task,
             exclude=edited_by,
         )
@@ -72,11 +75,22 @@ def add_follow_up(task: Task, author: User, body: str, new_status: str = "") -> 
         task.set_status(new_status)
         task.save(update_fields=["status", "completed_at", "updated_at"])
 
-    status_note = f" (now {task.get_status_display()})" if new_status else ""
+    if new_status:
+        # Status label stays lazy so each person reads it in their own language.
+        message = format_lazy(
+            _("{name} posted a follow-up on {title} (now {status})"),
+            name=author.full_name,
+            title=task.title,
+            status=Task.Status(new_status).label,
+        )
+    else:
+        message = format_lazy(
+            _("{name} posted a follow-up on {title}"), name=author.full_name, title=task.title
+        )
     notify(
         [*task.assignees.all(), *_team_leaders(task)],
         Notification.Kind.FOLLOW_UP,
-        f"{author.full_name} posted a follow-up on {task.title}{status_note}",
+        message,
         task=task,
         exclude=author,
     )

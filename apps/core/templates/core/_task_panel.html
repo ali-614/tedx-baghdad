@@ -1,0 +1,18 @@
+{% load i18n %}{% comment %}
+  A titled list of tasks on the dashboard.
+  Usage: {% include "core/_task_panel.html" with title=... tasks=... count=... url=... empty_text=... %}
+  Optional: show_team=True adds the team name; compact=True puts the deadline under the title (narrow column).
+{% endcomment %}
+<section class="panel">
+  <header class="panel-header">
+    <h2 class="panel-title">{{ title }}{% if count %}<span class="panel-count">{{ count }}</span>{% endif %}</h2>
+    {% if url and count %}<a class="panel-link" href="{{ url }}">{% translate "View all" %}</a>{% endif %}
+  </header>
+  {% if tasks %}
+    <ul class="task-rows">
+      {% for task in tasks %}{% include "core/_task_row.html" %}{% endfor %}
+    </ul>
+  {% else %}
+    <p class="panel-empty">{{ empty_text }}</p>
+  {% endif %}
+</section>

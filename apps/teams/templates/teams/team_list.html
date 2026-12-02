@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Teams{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Teams" %}{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-  <h1 class="page-title h3 mb-0">Teams</h1>
-  {% if user.is_organizer %}<a class="btn btn-primary" href="{% url 'teams:create' %}">New team</a>{% endif %}
+  <h1 class="page-title h3 mb-0">{% translate "Teams" %}</h1>
+  {% if user.is_organizer %}<a class="btn btn-primary" href="{% url 'teams:create' %}">{% translate "New team" %}</a>{% endif %}
 </div>
 <div class="row g-3">
   {% for team in teams %}
@@ -12,12 +13,12 @@
       <div class="card-body">
         <div class="h5 fw-bold">{{ team.name }}</div>
         {% if team.description %}<p class="small text-muted mb-2">{{ team.description|truncatechars:120 }}</p>{% endif %}
-        <div class="small">{{ team.member_count }} member{{ team.member_count|pluralize }}</div>
+        <div class="small">{% blocktranslate count counter=team.member_count %}{{ counter }} member{% plural %}{{ counter }} members{% endblocktranslate %}</div>
       </div>
     </a>
   </div>
   {% empty %}
-  <p class="text-muted">No teams yet.</p>
+  <p class="text-muted">{% translate "No teams yet." %}</p>
   {% endfor %}
 </div>
 {% endblock %}

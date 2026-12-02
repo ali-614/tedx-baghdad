@@ -231,6 +231,33 @@ class AvatarUploadTests(WorldMixin, TestCase):
         self.client.logout()
         self.assertEqual(self.client.get(url).status_code, 302)
 
+    def test_profile_photo_is_the_upload_button(self):
+        self.client.force_login(self.volunteer)
+        html = self.client.get(reverse("accounts:profile")).content.decode()
+        # The photo is a <label> for the hidden file input, so clicking it opens the file chooser.
+        self.assertIn('<label for="id_avatar" class="avatar-picker-button"', html)
+        self.assertIn('type="file" name="avatar" id="id_avatar"', html)
+        self.assertIn("js/avatar-picker.js", html)
+        self.assertNotIn("Remove photo", html)  # nothing to remove yet
+
+    def test_remove_photo_button_clears_avatar(self):
+        self.upload(image_upload())
+        self.volunteer.refresh_from_db()
+        self.assertTrue(self.volunteer.avatar)
+        self.assertContains(self.client.get(reverse("accounts:profile")), "Remove photo")
+
+        self.client.post(reverse("accounts:profile"), {"full_name": "Vol", "phone": "", "avatar-clear": "on"})
+        self.volunteer.refresh_from_db()
+        self.assertFalse(self.volunteer.avatar)
+
+    def test_saving_profile_without_new_photo_keeps_old_one(self):
+        self.upload(image_upload())
+        self.volunteer.refresh_from_db()
+        old = self.volunteer.avatar.name
+        self.client.post(reverse("accounts:profile"), {"full_name": "New name", "phone": ""})
+        self.volunteer.refresh_from_db()
+        self.assertEqual(self.volunteer.avatar.name, old)
+
     def test_missing_avatar_is_404(self):
         self.client.force_login(self.volunteer)
         self.assertEqual(

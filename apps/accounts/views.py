@@ -174,6 +174,10 @@ class ProfileView(LoginRequiredMixin, UpdateView):
         self._old_avatar = self.request.user.avatar.name
         return self.request.user
 
+    def get_context_data(self, **kwargs):
+        # The photo picker checks the size in the browser before uploading.
+        return {**super().get_context_data(**kwargs), "avatar_max_bytes": settings.AVATAR_MAX_BYTES}
+
     def form_valid(self, form):
         response = super().form_valid(form)
         services.replace_avatar(self._old_avatar, self.object)

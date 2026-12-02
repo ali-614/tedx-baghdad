@@ -34,6 +34,8 @@ class SecurityHeaderTests(WorldMixin, TestCase):
         response = self.client.get(reverse("core:dashboard"))
         self.assertIn("script-src 'self'", response["Content-Security-Policy"])
         self.assertIn("frame-ancestors 'none'", response["Content-Security-Policy"])
+        # Photo previews use blob: URLs; scripts must still be same-origin only.
+        self.assertIn("img-src 'self' data: blob:", response["Content-Security-Policy"])
         self.assertEqual(response["X-Frame-Options"], "DENY")
         self.assertEqual(response["X-Content-Type-Options"], "nosniff")
         self.assertEqual(response["Cache-Control"], "private, no-store")

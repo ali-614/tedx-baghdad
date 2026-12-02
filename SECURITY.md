@@ -1,0 +1,61 @@
+# Security notes
+
+This document lists the protections in the app and where to find each one,
+so reviewers can check them quickly. Most items have a test in `apps/*/tests/`.
+
+## Authentication
+| Protection | Where |
+|---|---|
+| No public sign-up; members are invited by an organizer or leader | `apps/accounts/services.py::create_member` |
+| Invitation and reset links are single-use Django tokens, valid 3 days | `PASSWORD_RESET_TIMEOUT` in `config/settings/base.py` |
+| Reset links are built from `SITE_URL`, never from the `Host` header | `apps/accounts/views.py::PasswordResetView` |
+| Password reset does not reveal whether an email exists | Django's `PasswordResetView` |
+| Passwords: min 10 chars, not common, not numeric, not similar to the profile | `AUTH_PASSWORD_VALIDATORS` |
+| Brute-force lockout: 5 failures per email lock that email for 15 minutes | `apps/accounts/throttling.py` (tested) |
+| Same "incorrect email or password" message for unknown emails and wrong passwords | `apps/accounts/forms.py::LoginForm` |
+| Logout is POST-only | Django 5 `LogoutView` (tested) |
+| Deactivated members cannot log in; members are deactivated, not deleted | `User.is_active` |
+| Session cookie: HttpOnly, SameSite=Lax, Secure + `__Host-` prefix in production | `config/settings/base.py`, `prod.py` |
+| Open redirects after login are blocked | Django `url_has_allowed_host_and_scheme` (tested) |
+
+## Authorization (roles and teams)
+| Protection | Where |
+|---|---|
+| Every page except login/reset requires login | `LoginRequiredMixin` / `@login_required` (tested for every URL) |
+| All access rules in one small file per app | `apps/*/permissions.py` |
+| Tasks are always loaded through `visible_tasks(user)`; other teams' tasks return 404 (no IDOR) | `apps/tasks/views.py::get_visible_task_or_404` (tested) |
+| Leaders can only create tasks in their own team, only for their own team members | `TaskForm` + `Task.clean()` (tested with forged POST data) |
+| Leaders cannot set roles or teams, edit other leaders, change login emails or edit other teams | `MemberForm`, `can_edit_member` (tested) |
+| Nobody can change their own role, team or active flag; only superusers edit superusers | `MemberForm`, `can_edit_member` (tested) |
+| Notifications are always filtered by `recipient=request.user` | `apps/notifications/views.py` (tested) |
+| A member's page only lists tasks the *viewer* may see | `MemberDetailView` (tested) |
+
+## Input and output
+| Protection | Where |
+|---|---|
+| CSRF token on every form; every state change is POST-only | Django `CsrfViewMiddleware`, `require_POST` (tested) |
+| All output auto-escaped by Django templates; no `|safe` or `mark_safe` anywhere | `templates/`, `apps/*/templates/` (XSS test in `test_permissions.py`) |
+| Only Django ORM queries, no raw SQL | — |
+| Photo uploads: real JPEG/PNG/WebP only (bytes checked, not the extension), max 2 MB, pixel limit, re-encoded to JPEG (strips EXIF/GPS and hidden payloads), random file name | `apps/accounts/images.py` (tested: fake PNG, SVG, GIF, oversize) |
+| Photos are not publicly reachable; served by a login-protected view, file name taken from the database | `apps/accounts/views.py::avatar` |
+| Request body limit 5 MB | `DATA_UPLOAD_MAX_MEMORY_SIZE` |
+| Django admin cannot upload photos (bypassing validation) | `readonly_fields` in `apps/accounts/admin.py` |
+
+## HTTP headers (production)
+* `Content-Security-Policy`: `default-src 'self'`, no inline scripts or styles (Bootstrap is served locally) - `apps/core/middleware.py`
+* `Strict-Transport-Security` 1 year, HTTPS redirect, `X-Frame-Options: DENY`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Cross-Origin-Opener-Policy`,
+  `Permissions-Policy` (camera, microphone, location off)
+* `Cache-Control: private, no-store` on pages for logged-in members
+* `python manage.py check --deploy` passes with production settings (tested).
+  HSTS preload is off on purpose until the domain owner decides to commit to it.
+
+## Secrets and configuration
+* Secrets only come from environment variables; `.env` is git-ignored; there is no default `SECRET_KEY`.
+* `DEBUG` is off in base and production settings; the demo-data command refuses to run without DEBUG.
+* The Django admin URL is configurable (`DJANGO_ADMIN_URL`).
+
+## Known limitations / next steps
+* Password-reset emails are not rate limited per address (Django default). If abused, add a throttle like `throttling.py`.
+* No two-factor authentication yet (could be added with `django-otp` for organizers).
+* Dependencies should be updated regularly: `pip list --outdated`, and `pip-audit` before each release.

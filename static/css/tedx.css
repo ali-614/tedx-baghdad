@@ -1,0 +1,105 @@
+/*
+ * TEDx Baghdad theme on top of Bootstrap 5.
+ * Brand colours: TEDx red, black and white. Change them here only.
+ */
+:root {
+  --tedx-red: #eb0028;
+  --tedx-red-dark: #b8001f;
+  --tedx-black: #111111;
+  --tedx-gray: #f4f4f5;
+
+  --bs-primary: var(--tedx-red);
+  --bs-primary-rgb: 235, 0, 40;
+  --bs-link-color: var(--tedx-red);
+  --bs-link-color-rgb: 235, 0, 40;
+  --bs-link-hover-color: var(--tedx-red-dark);
+  --bs-link-hover-color-rgb: 184, 0, 31;
+  --bs-font-sans-serif: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+}
+
+body { background: var(--tedx-gray); }
+
+/* Buttons */
+.btn-primary {
+  --bs-btn-bg: var(--tedx-red);
+  --bs-btn-border-color: var(--tedx-red);
+  --bs-btn-hover-bg: var(--tedx-red-dark);
+  --bs-btn-hover-border-color: var(--tedx-red-dark);
+  --bs-btn-active-bg: var(--tedx-red-dark);
+  --bs-btn-active-border-color: var(--tedx-red-dark);
+  --bs-btn-disabled-bg: var(--tedx-red);
+  --bs-btn-disabled-border-color: var(--tedx-red);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--tedx-red);
+  --bs-btn-border-color: var(--tedx-red);
+  --bs-btn-hover-bg: var(--tedx-red);
+  --bs-btn-hover-border-color: var(--tedx-red);
+  --bs-btn-active-bg: var(--tedx-red-dark);
+  --bs-btn-active-border-color: var(--tedx-red-dark);
+}
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--tedx-red);
+  box-shadow: 0 0 0 .2rem rgba(235, 0, 40, .2);
+}
+.form-check-input:checked { background-color: var(--tedx-red); border-color: var(--tedx-red); }
+.page-link { color: var(--tedx-red); }
+.active > .page-link, .page-link.active { background-color: var(--tedx-red); border-color: var(--tedx-red); }
+
+/* Top bar */
+.navbar-tedx { background: var(--tedx-black); border-bottom: 3px solid var(--tedx-red); }
+.navbar-tedx .nav-link { color: rgba(255, 255, 255, .8); }
+.navbar-tedx .nav-link:hover, .navbar-tedx .nav-link.active { color: #fff; }
+
+/* Wordmark: TEDx (red) Baghdad (white or black) */
+.brand { font-weight: 800; letter-spacing: -.02em; font-size: 1.35rem; text-decoration: none; }
+.brand-ted { color: var(--tedx-red); }
+.brand-x { color: var(--tedx-red); font-size: .7em; vertical-align: super; margin-left: 1px; }
+.brand-city { color: #fff; font-weight: 400; margin-left: .3rem; }
+.brand-dark .brand-city { color: var(--tedx-black); }
+.brand-lg { font-size: 2.2rem; }
+
+/* Notification bell counter */
+.bell-count { background: var(--tedx-red); font-size: .7rem; }
+
+/* Cards & headings */
+.card { border: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+.page-title { font-weight: 800; }
+.page-title::after {
+  content: ""; display: block; width: 48px; height: 4px; margin-top: .4rem; background: var(--tedx-red);
+}
+.stat-card .stat-value { font-size: 2rem; font-weight: 800; line-height: 1; }
+.stat-card.stat-alert .stat-value { color: var(--tedx-red); }
+
+/* Avatars */
+.avatar { border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.avatar-sm { width: 32px; height: 32px; font-size: .75rem; }
+.avatar-md { width: 56px; height: 56px; font-size: 1.1rem; }
+.avatar-lg { width: 128px; height: 128px; font-size: 2.5rem; }
+.avatar-initials { background: var(--tedx-black); color: #fff; font-weight: 700; }
+
+/* Task status badges */
+.status-todo { background: #6c757d; }
+.status-in_progress { background: #0d6efd; }
+.status-blocked { background: #fd7e14; }
+.status-done { background: #198754; }
+.priority-high { color: var(--tedx-red); font-weight: 700; }
+.deadline-overdue { color: var(--tedx-red); font-weight: 700; }
+.deadline-soon { color: #b35c00; font-weight: 600; }
+
+/* Follow-up timeline */
+.timeline { border-left: 3px solid var(--tedx-red); padding-left: 1rem; }
+.timeline-item { position: relative; padding-bottom: 1rem; }
+.timeline-item::before {
+  content: ""; position: absolute; left: calc(-1rem - 7.5px); top: .35rem;
+  width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--tedx-red);
+}
+.pre-line { white-space: pre-line; }
+
+/* Login page */
+.auth-page { min-height: 100vh; background: var(--tedx-black); }
+.auth-card { max-width: 420px; width: 100%; }
+
+.notification-unread { border-left: 4px solid var(--tedx-red); }
+.btn-link-plain { border: 0; background: none; padding: 0; text-align: left; color: inherit; }
+.min-w-0 { min-width: 0; }

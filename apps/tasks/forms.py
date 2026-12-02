@@ -1,0 +1,84 @@
+from django import forms
+from django.core.exceptions import ValidationError
+
+from apps.core.forms import BootstrapFormMixin
+from apps.teams.models import Team
+
+from .models import FollowUp, Task
+from .permissions import assignable_members
+
+
+class TaskForm(BootstrapFormMixin, forms.ModelForm):
+    """
+    Create / edit a task. Team leaders can only pick their own team and its
+    members; organizers can pick any team. The rule is enforced on the server,
+    the dropdowns are just a convenience.
+    """
+
+    class Meta:
+        model = Task
+        fields = ["title", "description", "team", "assignee", "priority", "start_date", "due_at", "status"]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 5}),
+            "start_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "due_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+        }
+        help_texts = {"due_at": "Reminders are sent before this time and when it passes."}
+
+    def __init__(self, *args, editor, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.editor = editor
+        self.fields["assignee"].queryset = assignable_members(editor).order_by("team__name", "full_name")
+        self.fields["assignee"].label_from_instance = lambda m: f"{m.full_name} ({m.team})"
+
+        if editor.is_organizer:
+            self.fields["team"].queryset = Team.objects.all()
+        else:
+            # Leaders: the team is always their own.
+            del self.fields["team"]
+            self.instance.team_id = editor.team_id
+
+        if self.instance.pk is None:
+            del self.fields["status"]
+
+    def clean(self):
+        cleaned = super().clean()
+        team = cleaned.get("team") if "team" in self.fields else self.editor.team
+        assignee = cleaned.get("assignee")
+        if team and assignee and assignee.team_id != team.pk:
+            self.add_error("assignee", "Pick a member of the selected team.")
+        return cleaned
+
+
+class FollowUpForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = FollowUp
+        fields = ["body", "new_status"]
+        labels = {"body": "Follow-up", "new_status": "Change status to"}
+        widgets = {"body": forms.Textarea(attrs={"rows": 3, "placeholder": "What's the progress?"})}
+
+    def __init__(self, *args, task: Task, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.task = task
+        self.fields["new_status"].required = False
+        self.fields["new_status"].choices = [("", "Keep current status")] + [
+            c for c in Task.Status.choices if c[0] != task.status
+        ]
+
+    def clean_body(self):
+        body = self.cleaned_data["body"].strip()
+        if not body:
+            raise ValidationError("Write something first.")
+        return body
+
+
+class TaskFilterForm(BootstrapFormMixin, forms.Form):
+    """GET filters for the task list. Invalid values are simply ignored."""
+
+    q = forms.CharField(required=False, max_length=100, label="Search")
+    status = forms.ChoiceField(
+        required=False, choices=[("", "Any status"), ("open", "Open"), *Task.Status.choices]
+    )
+    team = forms.ModelChoiceField(required=False, queryset=Team.objects.all(), empty_label="All teams")
+    mine = forms.BooleanField(required=False, label="Only my tasks")
+    overdue = forms.BooleanField(required=False, label="Overdue only")

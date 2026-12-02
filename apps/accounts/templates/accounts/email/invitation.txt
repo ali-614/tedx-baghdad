@@ -1,0 +1,13 @@
+{% autoescape off %}Hello {{ user.full_name }},
+
+{{ invited_by.full_name }} added you to the TEDx Baghdad volunteer task tracker.
+
+Choose your password here (the link works once and expires in 3 days):
+{{ link }}
+
+Your login is your email address: {{ user.email }}
+
+If the link has expired, use "Forgot password?" on the login page.
+
+TEDx Baghdad
+{% endautoescape %}

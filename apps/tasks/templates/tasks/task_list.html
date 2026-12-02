@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Tasks{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="page-title h3 mb-0">Tasks</h1>
+  {% if can_create %}<a class="btn btn-primary" href="{% url 'tasks:create' %}">New task</a>{% endif %}
+</div>
+<form method="get" class="card card-body mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">{{ filter_form.q.label_tag }} {{ filter_form.q }}</div>
+    <div class="col-md-2">{{ filter_form.status.label_tag }} {{ filter_form.status }}</div>
+    {% if filter_form.team %}<div class="col-md-2">{{ filter_form.team.label_tag }} {{ filter_form.team }}</div>{% endif %}
+    <div class="col-md-2">
+      <div class="form-check">{{ filter_form.mine }} <label class="form-check-label" for="{{ filter_form.mine.id_for_label }}">{{ filter_form.mine.label }}</label></div>
+      <div class="form-check">{{ filter_form.overdue }} <label class="form-check-label" for="{{ filter_form.overdue.id_for_label }}">{{ filter_form.overdue.label }}</label></div>
+    </div>
+    <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+  </div>
+</form>
+{% include "tasks/_task_table.html" with tasks=tasks empty_text="No tasks match these filters." %}
+{% include "includes/pagination.html" %}
+{% endblock %}

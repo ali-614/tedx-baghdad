@@ -1,0 +1,134 @@
+from datetime import timedelta
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.urls import reverse
+from django.utils import timezone
+
+
+class TaskQuerySet(models.QuerySet):
+    def open(self):
+        return self.exclude(status=Task.Status.DONE)
+
+    def overdue(self):
+        return self.open().filter(due_at__lte=timezone.now())
+
+    def due_soon(self):
+        now = timezone.now()
+        window = timedelta(hours=settings.REMINDER_DUE_SOON_HOURS)
+        return self.open().filter(due_at__gt=now, due_at__lte=now + window)
+
+    def for_display(self):
+        """Open tasks first (earliest deadline on top), finished tasks last."""
+        done_last = models.Case(models.When(status=Task.Status.DONE, then=1), default=0)
+        return self.order_by(done_last, "due_at")
+
+
+class Task(models.Model):
+    """A piece of work a team leader gives to one member of their team."""
+
+    class Status(models.TextChoices):
+        TODO = "todo", "To do"
+        IN_PROGRESS = "in_progress", "In progress"
+        BLOCKED = "blocked", "Blocked"
+        DONE = "done", "Done"
+
+    class Priority(models.TextChoices):
+        LOW = "low", "Low"
+        NORMAL = "normal", "Normal"
+        HIGH = "high", "High"
+
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True, max_length=5000)
+    team = models.ForeignKey("teams.Team", on_delete=models.PROTECT, related_name="tasks")
+    assignee = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="assigned_tasks"
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="created_tasks",
+    )
+
+    # Timeline
+    start_date = models.DateField(null=True, blank=True)
+    due_at = models.DateTimeField("deadline")
+
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.TODO)
+    priority = models.CharField(max_length=10, choices=Priority.choices, default=Priority.NORMAL)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    # Set by the reminder job so each reminder goes out once per deadline.
+    due_soon_reminded_at = models.DateTimeField(null=True, blank=True, editable=False)
+    overdue_reminded_at = models.DateTimeField(null=True, blank=True, editable=False)
+
+    objects = TaskQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["due_at"]
+        indexes = [
+            models.Index(fields=["team", "status"]),
+            models.Index(fields=["assignee", "status"]),
+            models.Index(fields=["status", "due_at"]),
+        ]
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        return reverse("tasks:detail", args=[self.pk])
+
+    def clean(self):
+        super().clean()
+        if self.assignee_id and self.team_id and self.assignee.team_id != self.team_id:
+            raise ValidationError({"assignee": "The assignee must be a member of the task's team."})
+        if self.start_date and self.due_at and self.start_date > timezone.localdate(self.due_at):
+            raise ValidationError({"start_date": "The start date must be on or before the deadline."})
+
+    # --- State helpers -------------------------------------------------------
+
+    @property
+    def is_open(self) -> bool:
+        return self.status != self.Status.DONE
+
+    @property
+    def is_overdue(self) -> bool:
+        return self.is_open and self.due_at <= timezone.now()
+
+    @property
+    def is_due_soon(self) -> bool:
+        window = timedelta(hours=settings.REMINDER_DUE_SOON_HOURS)
+        return self.is_open and not self.is_overdue and self.due_at <= timezone.now() + window
+
+    def set_status(self, status: str) -> None:
+        """Change status and keep `completed_at` consistent."""
+        self.status = status
+        self.completed_at = timezone.now() if status == self.Status.DONE else None
+
+    def reset_reminders(self) -> None:
+        """Call when the deadline moves so reminders are sent again."""
+        self.due_soon_reminded_at = None
+        self.overdue_reminded_at = None
+
+
+class FollowUp(models.Model):
+    """A progress update or comment on a task, optionally changing its status."""
+
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="follow_ups")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="follow_ups"
+    )
+    body = models.TextField(max_length=2000)
+    new_status = models.CharField(max_length=20, choices=Task.Status.choices, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"Follow-up on {self.task} by {self.author}"

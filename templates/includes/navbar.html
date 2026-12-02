@@ -1,0 +1,43 @@
+{% load members %}
+{% with url_name=request.resolver_match.url_name ns=request.resolver_match.namespace %}
+<nav class="navbar navbar-expand-lg navbar-dark navbar-tedx">
+  <div class="container">
+    <a class="navbar-brand brand" href="{% url 'core:dashboard' %}">{% include "includes/brand.html" %}</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link{% if ns == 'core' %} active{% endif %}" href="{% url 'core:dashboard' %}">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link{% if ns == 'tasks' %} active{% endif %}" href="{% url 'tasks:list' %}">Tasks</a></li>
+        <li class="nav-item"><a class="nav-link{% if ns == 'teams' %} active{% endif %}" href="{% url 'teams:list' %}">Teams</a></li>
+        <li class="nav-item"><a class="nav-link{% if url_name == 'member_list' or url_name == 'member_detail' %} active{% endif %}" href="{% url 'accounts:member_list' %}">Members</a></li>
+      </ul>
+      <ul class="navbar-nav align-items-lg-center">
+        <li class="nav-item">
+          <a class="nav-link{% if ns == 'notifications' %} active{% endif %}" href="{% url 'notifications:list' %}">
+            Notifications{% if unread_notifications_count %} <span class="badge rounded-pill bell-count">{{ unread_notifications_count }}</span>{% endif %}
+          </a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            {% avatar user "sm" %} <span>{{ user.get_short_name }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text small text-muted">{{ user.get_role_display }}{% if user.team %} · {{ user.team }}{% endif %}</span></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">My profile</a></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}">Change password</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+                <button type="submit" class="dropdown-item">Log out</button>
+              </form>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+{% endwith %}

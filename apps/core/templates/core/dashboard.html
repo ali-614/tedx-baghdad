@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h1 class="page-title h3 mb-0">Hello, {{ user.get_short_name }}</h1>
+  </div>
+  {% if can_create %}<a class="btn btn-primary" href="{% url 'tasks:create' %}">New task</a>{% endif %}
+</div>
+
+{% if stats %}{% include "core/_stats.html" %}{% endif %}
+
+<h2 class="h5 fw-bold">My open tasks</h2>
+{% include "tasks/_task_table.html" with tasks=my_tasks empty_text="Nothing assigned to you right now." %}
+
+{% if stats %}
+  <h2 class="h5 fw-bold">Overdue{% if not user.is_organizer %} in {{ user.team }}{% endif %}</h2>
+  {% include "tasks/_task_table.html" with tasks=overdue_tasks empty_text="No overdue tasks. Great work!" %}
+  <h2 class="h5 fw-bold">Due in the next day</h2>
+  {% include "tasks/_task_table.html" with tasks=due_soon_tasks empty_text="Nothing due soon." %}
+{% endif %}
+
+{% if team_overview %}
+<h2 class="h5 fw-bold">All teams</h2>
+<div class="card mb-4"><div class="table-responsive">
+  <table class="table align-middle mb-0">
+    <thead><tr><th>Team</th><th>Open</th><th>Overdue</th><th>Done</th></tr></thead>
+    <tbody>
+    {% for team in team_overview %}
+      <tr>
+        <td><a href="{{ team.get_absolute_url }}">{{ team.name }}</a></td>
+        <td>{{ team.open_count }}</td>
+        <td class="{% if team.overdue_count %}deadline-overdue{% endif %}">{{ team.overdue_count }}</td>
+        <td>{{ team.done_count }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endif %}
+{% endblock %}

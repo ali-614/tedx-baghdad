@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load members %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card mb-4"><div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between gap-2">
+        <h1 class="h3 fw-bold mb-2">{{ task.title }}</h1>
+        <div>{% include "tasks/_status_badge.html" %}</div>
+      </div>
+      {% if task.description %}<p class="pre-line">{{ task.description }}</p>{% else %}<p class="text-muted">No description.</p>{% endif %}
+      {% if can_edit %}
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'tasks:update' task.pk %}">Edit</a>
+        <a class="btn btn-sm btn-outline-danger" href="{% url 'tasks:delete' task.pk %}">Delete</a>
+      {% endif %}
+    </div></div>
+
+    <h2 class="h5 fw-bold">Follow-ups</h2>
+    <div class="card mb-4"><div class="card-body">
+      {% if follow_ups %}
+      <div class="timeline mb-3">
+        {% for item in follow_ups %}
+        <div class="timeline-item">
+          <div class="d-flex align-items-center gap-2">
+            {% avatar item.author "sm" %}
+            <strong>{{ item.author.full_name|default:"Former member" }}</strong>
+            <span class="text-muted small">{{ item.created_at|date:"j M Y, H:i" }}</span>
+            {% if item.new_status %}<span class="badge status-{{ item.new_status }}">→ {{ item.get_new_status_display }}</span>{% endif %}
+          </div>
+          <div class="pre-line mt-1">{{ item.body }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-muted">No follow-ups yet.</p>
+      {% endif %}
+
+      {% if form %}
+      <form method="post" action="{% url 'tasks:detail' task.pk %}">
+        {% csrf_token %}
+        {% include "includes/form.html" with form=form %}
+        <button type="submit" class="btn btn-primary">Post follow-up</button>
+      </form>
+      {% endif %}
+    </div></div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-body">
+      <dl class="mb-0">
+        <dt>Assigned to</dt>
+        <dd><a href="{{ task.assignee.get_absolute_url }}" class="d-flex align-items-center gap-2">{% avatar task.assignee "sm" %} {{ task.assignee.full_name }}</a></dd>
+        <dt>Team</dt><dd><a href="{{ task.team.get_absolute_url }}">{{ task.team }}</a></dd>
+        <dt>Priority</dt><dd class="{% if task.priority == 'high' %}priority-high{% endif %}">{{ task.get_priority_display }}</dd>
+        <dt>Timeline</dt>
+        <dd>{% if task.start_date %}{{ task.start_date|date:"j M Y" }} → {% endif %}{% include "tasks/_deadline.html" %}</dd>
+        {% if task.completed_at %}<dt>Completed</dt><dd>{{ task.completed_at|date:"j M Y, H:i" }}</dd>{% endif %}
+        <dt>Given by</dt><dd>{{ task.created_by.full_name|default:"—" }}, {{ task.created_at|date:"j M Y" }}</dd>
+      </dl>
+    </div></div>
+    {% if form %}
+    <form method="post" action="{% url 'tasks:quick_status' task.pk %}">
+      {% csrf_token %}
+      {% if task.status == "done" %}
+        <input type="hidden" name="status" value="in_progress">
+        <button class="btn btn-outline-secondary w-100" type="submit">Reopen task</button>
+      {% else %}
+        <input type="hidden" name="status" value="done">
+        <button class="btn btn-primary w-100" type="submit">Mark as done</button>
+      {% endif %}
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Log in{% endblock %}
+{% block auth_content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "includes/form.html" with form=form %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="btn btn-primary w-100">Log in</button>
+</form>
+<div class="text-center mt-3"><a href="{% url 'accounts:password_reset' %}">Forgot password?</a></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · TEDx Baghdad</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/tedx.css' %}">
+</head>
+<body>
+  {# Used by error pages: no database queries, so it works even when things are broken. #}
+  <nav class="navbar navbar-dark navbar-tedx"><div class="container"><a class="navbar-brand brand" href="/">{% include "includes/brand.html" %}</a></div></nav>
+  <main class="container py-5">{% block content %}{% endblock %}</main>
+</body>
+</html>

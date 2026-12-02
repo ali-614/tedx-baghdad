@@ -1,0 +1,1 @@
+<span class="{% if task.is_overdue %}deadline-overdue{% elif task.is_due_soon %}deadline-soon{% endif %}" title="{{ task.due_at|date:'D j M Y, H:i' }}">{{ task.due_at|date:"j M, H:i" }}{% if task.is_overdue %} · overdue{% elif task.is_due_soon %} · soon{% endif %}</span>

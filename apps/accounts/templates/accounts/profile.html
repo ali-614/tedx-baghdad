@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load members %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="page-title h3 mb-4">My profile</h1>
+  <div class="card"><div class="card-body">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      {% avatar user "lg" %}
+      <div>
+        <div class="h5 mb-0">{{ user.full_name }}</div>
+        <div class="text-muted">{{ user.email }}</div>
+        <div class="small">{{ user.get_role_display }}{% if user.team %} · {{ user.team }}{% endif %}</div>
+      </div>
+    </div>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include "includes/form.html" with form=form %}
+      <div class="form-text mb-3">Photo: JPEG, PNG or WebP, up to 2 MB. Your email, role and team are changed by an organizer.</div>
+      <button type="submit" class="btn btn-primary">Save</button>
+      <a class="btn btn-outline-secondary" href="{% url 'accounts:password_change' %}">Change password</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

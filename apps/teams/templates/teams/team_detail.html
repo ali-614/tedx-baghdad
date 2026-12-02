@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load members %}
+{% block title %}{{ team.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="page-title h3 mb-0">{{ team.name }}</h1>
+  <div class="d-flex gap-2">
+    {% if user.is_organizer %}<a class="btn btn-outline-primary" href="{% url 'teams:update' team.pk %}">Edit team</a>{% endif %}
+    {% if can_manage %}<a class="btn btn-primary" href="{% url 'tasks:create' %}">New task</a>{% endif %}
+  </div>
+</div>
+{% if team.description %}<p class="text-muted">{{ team.description }}</p>{% endif %}
+
+{% if can_see_tasks %}{% include "core/_stats.html" with stats=stats %}{% endif %}
+
+<h2 class="h5 fw-bold">Leaders</h2>
+<div class="row g-3 mb-4">
+  {% for member in leaders %}{% include "teams/_member_card.html" %}{% empty %}<p class="text-muted">No leader yet.</p>{% endfor %}
+</div>
+<h2 class="h5 fw-bold">Volunteers ({{ volunteers|length }})</h2>
+<div class="row g-3">
+  {% for member in volunteers %}{% include "teams/_member_card.html" %}{% empty %}<p class="text-muted">No volunteers yet.</p>{% endfor %}
+</div>
+{% endblock %}

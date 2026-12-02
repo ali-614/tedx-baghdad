@@ -1,0 +1,3 @@
+{# Renders all fields of a form. Usage: {% include "includes/form.html" with form=form %} #}
+{% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+{% for field in form %}{% include "includes/field.html" with field=field %}{% endfor %}

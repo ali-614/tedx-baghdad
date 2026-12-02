@@ -1,0 +1,7 @@
+# Runtime dependencies (pinned to minor versions; upgrade deliberately).
+Django>=5.2,<5.3
+psycopg[binary]>=3.2,<3.4
+django-environ>=0.11,<0.15
+Pillow>=11,<14
+whitenoise>=6.7,<7
+gunicorn>=23,<28

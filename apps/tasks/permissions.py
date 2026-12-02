@@ -1,0 +1,47 @@
+"""
+Task access rules. Views MUST load tasks through `visible_tasks(user)` so a
+member can never open another team's task by changing the id in the URL:
+such tasks simply do not exist for them (404).
+
+  * Organizers see and manage every task.
+  * Team leaders see and manage the tasks of their own team.
+  * Volunteers see their team's tasks (read-only overview) and post
+    follow-ups / change status only on tasks assigned to them.
+"""
+
+from apps.accounts.models import User
+from apps.teams.permissions import can_manage_team
+
+from .models import Task
+
+
+def visible_tasks(user: User):
+    if not user.is_authenticated or not user.is_active:
+        return Task.objects.none()
+    if user.is_organizer:
+        return Task.objects.all()
+    if user.team_id is None:
+        return Task.objects.none()
+    return Task.objects.filter(team_id=user.team_id)
+
+
+def can_create_tasks(user: User) -> bool:
+    return user.is_authenticated and (user.is_organizer or user.is_leader)
+
+
+def can_edit_task(user: User, task: Task) -> bool:
+    return can_manage_team(user, task.team_id)
+
+
+def can_post_follow_up(user: User, task: Task) -> bool:
+    return can_edit_task(user, task) or (user.is_active and task.assignee_id == user.pk)
+
+
+def assignable_members(user: User):
+    """Members this user may assign tasks to."""
+    members = User.objects.filter(is_active=True, team__isnull=False).select_related("team")
+    if user.is_organizer:
+        return members
+    if user.is_leader:
+        return members.filter(team_id=user.team_id)
+    return User.objects.none()

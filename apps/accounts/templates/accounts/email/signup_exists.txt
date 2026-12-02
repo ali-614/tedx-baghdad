@@ -1,0 +1,9 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+
+{% translate "Someone tried to create a TEDx Baghdad task tracker account with this email address, but you already have an account." %}
+
+{% translate "If it was you, log in with your email, or use “Forgot password?” on the login page." %}
+{% translate "If it was not you, you can ignore this email." %}
+
+TEDx Baghdad
+{% endautoescape %}

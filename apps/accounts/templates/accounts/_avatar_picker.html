@@ -1,4 +1,4 @@
-{% load members %}
+{% load members i18n %}
 {% comment %}
   Clickable profile photo. Clicking the photo opens the file chooser; the
   chosen photo is previewed and the form is saved right away.
@@ -9,9 +9,9 @@
 <div class="avatar-picker" data-avatar-picker data-max-bytes="{{ max_bytes }}">
   <input type="file" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
          accept="image/jpeg,image/png,image/webp" class="visually-hidden">
-  <label for="{{ field.id_for_label }}" class="avatar-picker-button" title="Change photo">
+  <label for="{{ field.id_for_label }}" class="avatar-picker-button" title="{% translate 'Change photo' %}">
     <span data-avatar-preview>{% avatar member "lg" %}</span>
-    <span class="avatar-picker-overlay">Change photo</span>
+    <span class="avatar-picker-overlay" data-saving-text="{% translate 'Saving…' %}" data-too-big-text="{% translate 'This photo is too big. The limit is 2 MB.' %}">{% translate "Change photo" %}</span>
   </label>
   <div class="avatar-picker-error text-danger small" data-avatar-error role="alert">{% for error in field.errors %}{{ error }} {% endfor %}</div>
 </div>

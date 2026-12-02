@@ -1,4 +1,5 @@
 {# Renders one form field with Bootstrap markup. Usage: {% include "includes/field.html" with field=form.title %} #}
+{% load i18n %}
 {% if field.is_hidden %}{{ field }}{% elif field.widget_type == "checkboxselectmultiple" %}
 <fieldset class="mb-3">
   <legend class="form-label fw-semibold fs-6">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</legend>
@@ -9,7 +10,7 @@
       <label class="form-check-label" for="{{ option.id_for_label }}">{{ option.choice_label }}</label>
     </div>
     {% empty %}
-    <div class="text-muted small">No members to choose from yet.</div>
+    <div class="text-muted small">{% translate "No members to choose from yet." %}</div>
     {% endfor %}
   </div>
   {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}

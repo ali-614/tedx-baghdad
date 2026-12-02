@@ -6,7 +6,13 @@ so reviewers can check them quickly. Most items have a test in `apps/*/tests/`.
 ## Authentication
 | Protection | Where |
 |---|---|
-| No public sign-up; members are invited by an organizer or leader | `apps/accounts/services.py::create_member` |
+| Members are invited by an organizer or leader, or ask for an account on the login page | `apps/accounts/services.py::create_member`, `apps/accounts/signup.py` |
+| Self sign-up creates an **inactive** volunteer account; it cannot log in until a leader of the chosen team (or an organizer) approves it | `apps/accounts/signup.py::request_account` (tested) |
+| The sign-up form only accepts name, email, phone, team and password; forged `role`, `is_staff`, `is_active` fields are ignored | `apps/accounts/forms.py::SignupForm` (tested) |
+| Sign-up never reveals whether an email is registered: same page either way, and the real owner gets an email | `apps/accounts/signup.py::request_account` (tested) |
+| Sign-up requests are limited per IP address (`SIGNUP_MAX_PER_HOUR`, default 20) | `apps/accounts/signup.py::is_rate_limited` (tested) |
+| Leaders only see and review requests for their own team; other teams' requests are a 404; approve/reject is POST-only | `apps/accounts/signup.py::reviewable_signups` (tested) |
+| "Waiting for approval" is only shown after the correct password, so it can't be used to discover emails | `apps/accounts/forms.py::LoginForm` (tested) |
 | Invitation and reset links are single-use Django tokens, valid 3 days | `PASSWORD_RESET_TIMEOUT` in `config/settings/base.py` |
 | Reset links are built from `SITE_URL`, never from the `Host` header | `apps/accounts/views.py::PasswordResetView` |
 | Password reset does not reveal whether an email exists | Django's `PasswordResetView` |
@@ -17,6 +23,7 @@ so reviewers can check them quickly. Most items have a test in `apps/*/tests/`.
 | Deactivated members cannot log in; members are deactivated, not deleted | `User.is_active` |
 | Session cookie: HttpOnly, SameSite=Lax, Secure + `__Host-` prefix in production | `config/settings/base.py`, `prod.py` |
 | Open redirects after login are blocked | Django `url_has_allowed_host_and_scheme` (tested) |
+| The language switch is POST + CSRF, only accepts `en`/`ar`, and never redirects to another website | `apps/core/views.py::set_language` (tested) |
 
 ## Authorization (roles and teams)
 | Protection | Where |
@@ -58,5 +65,6 @@ so reviewers can check them quickly. Most items have a test in `apps/*/tests/`.
 
 ## Known limitations / next steps
 * Password-reset emails are not rate limited per address (Django default). If abused, add a throttle like `throttling.py`.
+* The sign-up rate limit counts by `REMOTE_ADDR`. Behind nginx every request comes from 127.0.0.1, so all sign-ups share one limit (safe, but strict). If that becomes a problem, have nginx set the real client IP (`real_ip` module) instead of trusting `X-Forwarded-For` in the app.
 * No two-factor authentication yet (could be added with `django-otp` for organizers).
 * Dependencies should be updated regularly: `pip list --outdated`, and `pip-audit` before each release.

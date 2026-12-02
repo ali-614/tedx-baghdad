@@ -13,6 +13,8 @@
     var preview = picker.querySelector("[data-avatar-preview]");
     var error = picker.querySelector("[data-avatar-error]");
     var maxBytes = parseInt(picker.dataset.maxBytes, 10) || 0;
+    // Texts come from the template so they are translated (Arabic / English).
+    var overlay = picker.querySelector(".avatar-picker-overlay");
 
     input.addEventListener("change", function () {
       var file = input.files && input.files[0];
@@ -20,7 +22,7 @@
 
       error.textContent = "";
       if (maxBytes && file.size > maxBytes) {
-        error.textContent = "This photo is too big. The limit is " + Math.round(maxBytes / 1048576) + " MB.";
+        error.textContent = overlay.dataset.tooBigText;
         input.value = "";
         return;
       }
@@ -32,7 +34,7 @@
       preview.replaceChildren(img);
 
       picker.classList.add("is-saving");
-      picker.querySelector(".avatar-picker-overlay").textContent = "Saving…";
+      overlay.textContent = overlay.dataset.savingText;
       input.form.requestSubmit();
     });
   });

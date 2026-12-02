@@ -1,0 +1,12 @@
+{% load i18n %}
+{# English / العربية switch. Posts to core.views.set_language; shows only the other language. #}
+{% get_current_language as LANGUAGE_CODE %}
+<form method="post" action="{% url 'core:set_language' %}" class="language-switch {{ extra_class }}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% if LANGUAGE_CODE == "ar" %}
+    <button type="submit" name="language" value="en" class="btn btn-sm {{ button_class|default:'btn-outline-light' }}" lang="en">English</button>
+  {% else %}
+    <button type="submit" name="language" value="ar" class="btn btn-sm {{ button_class|default:'btn-outline-light' }}" lang="ar">العربية</button>
+  {% endif %}
+</form>

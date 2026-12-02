@@ -1,15 +1,16 @@
 {% extends "base.html" %}
-{% block title %}{% if task %}Edit task{% else %}New task{% endif %}{% endblock %}
+{% load i18n %}
+{% block title %}{% if task %}{% translate "Edit task" %}{% else %}{% translate "New task" %}{% endif %}{% endblock %}
 {% block content %}
 <div class="row justify-content-center"><div class="col-lg-8">
-  <h1 class="page-title h3 mb-4">{% if task %}Edit task{% else %}New task{% endif %}</h1>
+  <h1 class="page-title h3 mb-4">{% if task %}{% translate "Edit task" %}{% else %}{% translate "New task" %}{% endif %}</h1>
   <div class="card"><div class="card-body">
-    {% if not user.is_organizer %}<p class="text-muted">Team: <strong>{{ user.team }}</strong></p>{% endif %}
+    {% if not user.is_organizer %}<p class="text-muted">{% translate "Team" %}: <strong>{{ user.team }}</strong></p>{% endif %}
     <form method="post">
       {% csrf_token %}
       {% include "includes/form.html" with form=form %}
-      <button type="submit" class="btn btn-primary">{% if task %}Save{% else %}Create and notify{% endif %}</button>
-      <a class="btn btn-outline-secondary" href="{% if task %}{{ task.get_absolute_url }}{% else %}{% url 'tasks:list' %}{% endif %}">Cancel</a>
+      <button type="submit" class="btn btn-primary">{% if task %}{% translate "Save" %}{% else %}{% translate "Create and notify" %}{% endif %}</button>
+      <a class="btn btn-outline-secondary" href="{% if task %}{{ task.get_absolute_url }}{% else %}{% url 'tasks:list' %}{% endif %}">{% translate "Cancel" %}</a>
     </form>
   </div></div>
 </div></div>

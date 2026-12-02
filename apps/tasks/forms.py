@@ -1,5 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
 
 from apps.core.forms import BootstrapFormMixin
 from apps.teams.models import Team
@@ -24,10 +25,10 @@ class TaskForm(BootstrapFormMixin, forms.ModelForm):
             "due_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
             "assignees": forms.CheckboxSelectMultiple,
         }
-        labels = {"assignees": "Assigned volunteers"}
+        labels = {"assignees": _("Assigned volunteers")}
         help_texts = {
-            "due_at": "Reminders are sent before this time and when it passes.",
-            "assignees": "Pick one or more members of the task's team.",
+            "due_at": _("Reminders are sent before this time and when it passes."),
+            "assignees": _("Pick one or more members of the task's team."),
         }
 
     def __init__(self, *args, editor, **kwargs):
@@ -52,7 +53,11 @@ class TaskForm(BootstrapFormMixin, forms.ModelForm):
         outsiders = [m for m in cleaned.get("assignees") or [] if m.team_id != getattr(team, "pk", None)]
         if team and outsiders:
             names = ", ".join(m.full_name for m in outsiders)
-            self.add_error("assignees", f"Only members of {team} can be assigned (not: {names}).")
+            self.add_error(
+                "assignees",
+                _("Only members of %(team)s can be assigned (not: %(names)s).")
+                % {"team": team, "names": names},
+            )
         return cleaned
 
 
@@ -60,8 +65,8 @@ class FollowUpForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = FollowUp
         fields = ["body", "new_status"]
-        labels = {"body": "Follow-up", "new_status": "Change status to"}
-        widgets = {"body": forms.Textarea(attrs={"rows": 3, "placeholder": "What's the progress?"})}
+        labels = {"body": _("Follow-up"), "new_status": _("Change status to")}
+        widgets = {"body": forms.Textarea(attrs={"rows": 3, "placeholder": _("What's the progress?")})}
 
     def __init__(self, *args, task: Task, allowed_statuses: list[str], **kwargs):
         super().__init__(*args, **kwargs)
@@ -70,7 +75,7 @@ class FollowUpForm(BootstrapFormMixin, forms.ModelForm):
         # See apps/tasks/permissions.py::allowed_statuses.
         if allowed_statuses:
             self.fields["new_status"].required = False
-            self.fields["new_status"].choices = [("", "Keep current status")] + [
+            self.fields["new_status"].choices = [("", _("Keep current status"))] + [
                 (value, label) for value, label in Task.Status.choices if value in allowed_statuses
             ]
         else:
@@ -79,17 +84,17 @@ class FollowUpForm(BootstrapFormMixin, forms.ModelForm):
     def clean_body(self):
         body = self.cleaned_data["body"].strip()
         if not body:
-            raise ValidationError("Write something first.")
+            raise ValidationError(_("Write something first."))
         return body
 
 
 class TaskFilterForm(BootstrapFormMixin, forms.Form):
     """GET filters for the task list. Invalid values are simply ignored."""
 
-    q = forms.CharField(required=False, max_length=100, label="Search")
+    q = forms.CharField(required=False, max_length=100, label=_("Search"))
     status = forms.ChoiceField(
-        required=False, choices=[("", "Any status"), ("open", "Open"), *Task.Status.choices]
+        required=False, choices=[("", _("Any status")), ("open", _("Open")), *Task.Status.choices]
     )
-    team = forms.ModelChoiceField(required=False, queryset=Team.objects.all(), empty_label="All teams")
-    mine = forms.BooleanField(required=False, label="Only my tasks")
-    overdue = forms.BooleanField(required=False, label="Overdue only")
+    team = forms.ModelChoiceField(required=False, queryset=Team.objects.all(), empty_label=_("All teams"))
+    mine = forms.BooleanField(required=False, label=_("Only my tasks"))
+    overdue = forms.BooleanField(required=False, label=_("Overdue only"))

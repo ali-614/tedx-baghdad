@@ -6,16 +6,18 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import FileResponse, Http404
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
-from django.views.decorators.http import require_GET
+from django.utils import translation
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from apps.tasks.permissions import visible_tasks
 from apps.teams.models import Team
 
-from . import services
-from .forms import LoginForm, MemberForm, ProfileForm
+from . import services, signup
+from .forms import LoginForm, MemberForm, ProfileForm, SignupForm
 from .models import Role, User
 from .permissions import can_add_members, can_edit_member
 
@@ -26,6 +28,72 @@ class LoginView(auth_views.LoginView):
     template_name = "accounts/login.html"
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        # Remember the language used to log in, so emails come in that language too.
+        language = translation.get_language()
+        if language and self.request.user.language != language:
+            self.request.user.language = language
+            self.request.user.save(update_fields=["language"])
+        return response
+
+
+# --- Self sign-up (see signup.py) ---------------------------------------------------
+
+
+@require_http_methods(["GET", "POST"])
+def signup_view(request):
+    if request.user.is_authenticated:
+        return redirect("core:dashboard")
+    form = SignupForm(request.POST or None)
+    if request.method == "POST":
+        if signup.is_rate_limited(request):
+            form.add_error(None, _("Too many sign-up requests from your network. Please try again later."))
+        elif form.is_valid():
+            signup.count_attempt(request)
+            signup.request_account(form.cleaned_data)
+            # Same page whether or not the email was already registered (no account enumeration).
+            return redirect("accounts:signup_done")
+    return render(request, "accounts/signup.html", {"form": form})
+
+
+@require_GET
+def signup_done(request):
+    return render(request, "accounts/signup_done.html")
+
+
+class SignupRequestListView(LoginRequiredMixin, ListView):
+    """Leaders see requests for their team; organizers see all."""
+
+    template_name = "accounts/signup_requests.html"
+    context_object_name = "requests"
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not (request.user.is_leader or request.user.is_organizer):
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_queryset(self):
+        return signup.reviewable_signups(self.request.user).order_by("date_joined")
+
+
+@login_required
+@require_POST
+def review_signup(request, pk):
+    # Loading through reviewable_signups() means other teams' requests are a 404.
+    member = get_object_or_404(signup.reviewable_signups(request.user), pk=pk)
+    decision = request.POST.get("decision")
+    if decision == "approve":
+        signup.approve(member)
+        messages.success(request, _("%(name)s can now log in.") % {"name": member.full_name})
+    elif decision == "reject":
+        name = member.full_name
+        signup.reject(member)
+        messages.success(request, _("The request from %(name)s was rejected.") % {"name": name})
+    else:
+        messages.error(request, _("Choose approve or reject."))
+    return redirect("accounts:signup_requests")
 
 
 class PasswordResetView(auth_views.PasswordResetView):
@@ -53,7 +121,7 @@ class PasswordChangeView(auth_views.PasswordChangeView):
     success_url = reverse_lazy("accounts:profile")
 
     def form_valid(self, form):
-        messages.success(self.request, "Your password was changed.")
+        messages.success(self.request, _("Your password was changed."))
         return super().form_valid(form)
 
 
@@ -137,7 +205,8 @@ class MemberCreateView(LoginRequiredMixin, CreateView):
     def form_valid(self, form):
         self.object = services.create_member(form, invited_by=self.request.user)
         messages.success(
-            self.request, f"{self.object.full_name} was added and invited by email to set a password."
+            self.request,
+            _("%(name)s was added and invited by email to set a password.") % {"name": self.object.full_name},
         )
         return redirect(self.object.get_absolute_url())
 
@@ -160,7 +229,7 @@ class MemberUpdateView(LoginRequiredMixin, UpdateView):
     def form_valid(self, form):
         response = super().form_valid(form)
         services.replace_avatar(self._old_avatar, self.object)
-        messages.success(self.request, "Member details saved.")
+        messages.success(self.request, _("Member details saved."))
         return response
 
 
@@ -181,7 +250,7 @@ class ProfileView(LoginRequiredMixin, UpdateView):
     def form_valid(self, form):
         response = super().form_valid(form)
         services.replace_avatar(self._old_avatar, self.object)
-        messages.success(self.request, "Your profile was saved.")
+        messages.success(self.request, _("Your profile was saved."))
         return response
 
     def get_success_url(self):

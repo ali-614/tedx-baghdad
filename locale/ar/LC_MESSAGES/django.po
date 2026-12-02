@@ -1,0 +1,1171 @@
+# Arabic translation of the TEDx Baghdad task tracker.
+# Update with: python manage.py makemessages -l ar --ignore=".venv/*" --ignore="staticfiles/*"
+# Then:        python manage.py compilemessages --ignore=".venv/*"
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: tedx-baghdad\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 02:06+0300\n"
+"PO-Revision-Date: 2026-12-03 02:10+0300\n"
+"Last-Translator: TEDx Baghdad tech team\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+#: apps/accounts/forms.py:20 apps/accounts/forms.py:130
+#: apps/accounts/templates/accounts/signup_requests.html:10
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#: apps/accounts/forms.py:25
+msgid "Incorrect email or password."
+msgstr "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+
+#: apps/accounts/forms.py:26
+msgid ""
+"Too many failed attempts. Please wait 15 minutes or reset your password."
+msgstr "محاولات فاشلة كثيرة. انتظر 15 دقيقة أو أعد تعيين كلمة المرور."
+
+#: apps/accounts/forms.py:27
+msgid ""
+"Your account is waiting for approval by a team leader. You will get an "
+"email."
+msgstr "حسابك بانتظار موافقة قائد الفريق. ستصلك رسالة بالبريد الإلكتروني."
+
+#: apps/accounts/forms.py:84
+msgid "Active (can log in)"
+msgstr "مفعّل (يستطيع تسجيل الدخول)"
+
+#: apps/accounts/forms.py:111
+msgid "A member with this email already exists."
+msgstr "يوجد عضو بهذا البريد الإلكتروني مسبقًا."
+
+#: apps/accounts/forms.py:129
+msgid "Full name"
+msgstr "الاسم الكامل"
+
+#: apps/accounts/forms.py:131
+#: apps/accounts/templates/accounts/signup_requests.html:10
+msgid "Phone"
+msgstr "الهاتف"
+
+#: apps/accounts/forms.py:133
+#: apps/accounts/templates/accounts/signup_requests.html:10
+#: apps/core/templates/core/dashboard.html:30
+#: apps/notifications/templates/notifications/email/notification.txt:6
+#: apps/tasks/templates/tasks/_task_table.html:6
+#: apps/tasks/templates/tasks/task_detail.html:58
+#: apps/tasks/templates/tasks/task_form.html:8
+msgid "Team"
+msgstr "الفريق"
+
+#: apps/accounts/forms.py:135
+msgid "Choose your team"
+msgstr "اختر فريقك"
+
+#: apps/accounts/forms.py:136
+msgid "A leader of this team approves your account."
+msgstr "يوافق قائد هذا الفريق على حسابك."
+
+#: apps/accounts/forms.py:139
+msgid "Password"
+msgstr "كلمة المرور"
+
+#: apps/accounts/forms.py:144
+msgid "Repeat password"
+msgstr "أعد كتابة كلمة المرور"
+
+#: apps/accounts/forms.py:160
+msgid "Enter your name."
+msgstr "اكتب اسمك."
+
+#: apps/accounts/forms.py:167
+msgid "The two passwords are different."
+msgstr "كلمتا المرور غير متطابقتين."
+
+#: apps/accounts/images.py:29
+#, python-format
+msgid "The photo must be smaller than %(size)s MB."
+msgstr "يجب أن يكون حجم الصورة أقل من %(size)s ميغابايت."
+
+#: apps/accounts/images.py:39 apps/accounts/images.py:42
+msgid "Upload a valid JPEG, PNG or WebP image."
+msgstr "ارفع صورة صالحة بصيغة JPEG أو PNG أو WebP."
+
+#: apps/accounts/images.py:44
+msgid "This image is too large. Please upload a smaller photo."
+msgstr "هذه الصورة كبيرة جدًا. ارفع صورة أصغر."
+
+#: apps/accounts/images.py:55
+msgid "This image could not be processed. Please try another photo."
+msgstr "تعذّرت معالجة هذه الصورة. جرّب صورة أخرى."
+
+#: apps/accounts/models.py:15
+msgid "Enter a valid phone number, e.g. +964 770 123 4567."
+msgstr "أدخل رقم هاتف صالحًا، مثل ‎+964 770 123 4567."
+
+#: apps/accounts/models.py:20
+msgid "Organizer"
+msgstr "منظّم"
+
+#: apps/accounts/models.py:21
+msgid "Team leader"
+msgstr "قائد فريق"
+
+#: apps/accounts/models.py:22
+msgid "Volunteer"
+msgstr "متطوع"
+
+#: apps/accounts/models.py:65
+msgid "email"
+msgstr "البريد الإلكتروني"
+
+#: apps/accounts/models.py:66
+msgid "full name"
+msgstr "الاسم الكامل"
+
+#: apps/accounts/models.py:67
+msgid "phone"
+msgstr "الهاتف"
+
+#: apps/accounts/models.py:68
+msgid "photo"
+msgstr "الصورة"
+
+#: apps/accounts/models.py:69
+msgid "role"
+msgstr "الدور"
+
+#: apps/accounts/models.py:72 apps/tasks/models.py:51
+msgid "team"
+msgstr "الفريق"
+
+#: apps/accounts/models.py:79
+msgid "email notifications"
+msgstr "إشعارات البريد الإلكتروني"
+
+#: apps/accounts/models.py:79
+msgid "Also send notifications by email."
+msgstr "أرسل الإشعارات بالبريد الإلكتروني أيضًا."
+
+#: apps/accounts/models.py:82
+msgid "language"
+msgstr "اللغة"
+
+#: apps/accounts/models.py:86
+msgid "Language of the emails you receive. Updated when you switch language."
+msgstr "لغة الرسائل التي تصلك. تتحدّث عند تغيير اللغة."
+
+#: apps/accounts/models.py:89
+msgid "active"
+msgstr "مفعّل"
+
+#: apps/accounts/models.py:117
+msgid "Team leaders and volunteers must belong to a team."
+msgstr "يجب أن ينتمي قادة الفرق والمتطوعون إلى فريق."
+
+#: apps/accounts/services.py:50
+msgid "You're invited to the TEDx Baghdad task tracker"
+msgstr "دعوة للانضمام إلى نظام مهام TEDx Baghdad"
+
+#: apps/accounts/signup.py:110
+#, python-brace-format
+msgid "{name} asked to join {team}. Approve or reject the request."
+msgstr "طلب {name} الانضمام إلى {team}. وافق على الطلب أو ارفضه."
+
+#: apps/accounts/signup.py:139
+msgid "TEDx Baghdad tasks: your account"
+msgstr "مهام TEDx Baghdad: حسابك"
+
+#: apps/accounts/templates/accounts/_avatar_picker.html:12
+#: apps/accounts/templates/accounts/_avatar_picker.html:14
+msgid "Change photo"
+msgstr "تغيير الصورة"
+
+#: apps/accounts/templates/accounts/_avatar_picker.html:14
+msgid "Saving…"
+msgstr "جارٍ الحفظ…"
+
+#: apps/accounts/templates/accounts/_avatar_picker.html:14
+msgid "This photo is too big. The limit is 2 MB."
+msgstr "هذه الصورة كبيرة جدًا. الحد الأقصى 2 ميغابايت."
+
+#: apps/accounts/templates/accounts/auth_base.html:8
+msgid "Volunteer task tracker"
+msgstr "متابعة مهام المتطوعين"
+
+#: apps/accounts/templates/accounts/email/invitation.txt:1
+#: apps/accounts/templates/accounts/email/password_reset.txt:1
+#: apps/accounts/templates/accounts/email/signup_approved.txt:1
+#: apps/accounts/templates/accounts/email/signup_rejected.txt:1
+#: apps/notifications/templates/notifications/email/notification.txt:1
+#, python-format
+msgid "Hello %(name)s,"
+msgstr "مرحبًا %(name)s،"
+
+#: apps/accounts/templates/accounts/email/invitation.txt:3
+#, python-format
+msgid "%(name)s added you to the TEDx Baghdad volunteer task tracker."
+msgstr "أضافك %(name)s إلى نظام متابعة مهام متطوعي TEDx Baghdad."
+
+#: apps/accounts/templates/accounts/email/invitation.txt:5
+msgid "Choose your password here (the link works once and expires in 3 days):"
+msgstr "اختر كلمة المرور من هنا (الرابط يعمل مرة واحدة وينتهي بعد 3 أيام):"
+
+#: apps/accounts/templates/accounts/email/invitation.txt:8
+#, python-format
+msgid "Your login is your email address: %(email)s"
+msgstr "اسم الدخول هو بريدك الإلكتروني: %(email)s"
+
+#: apps/accounts/templates/accounts/email/invitation.txt:10
+msgid "If the link has expired, use “Forgot password?” on the login page."
+msgstr ""
+"إذا انتهت صلاحية الرابط، استخدم «نسيت كلمة المرور؟» في صفحة تسجيل الدخول."
+
+#: apps/accounts/templates/accounts/email/password_reset.txt:3
+#, python-format
+msgid ""
+"Someone asked to reset the password for %(email)s on the TEDx Baghdad task "
+"tracker."
+msgstr ""
+"طلب أحدهم إعادة تعيين كلمة المرور للحساب %(email)s في نظام مهام TEDx "
+"Baghdad."
+
+#: apps/accounts/templates/accounts/email/password_reset.txt:5
+msgid "Choose a new password here (the link works once):"
+msgstr "اختر كلمة مرور جديدة من هنا (الرابط يعمل مرة واحدة):"
+
+#: apps/accounts/templates/accounts/email/password_reset.txt:8
+msgid "If you did not ask for this, you can ignore this email."
+msgstr "إذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة."
+
+#: apps/accounts/templates/accounts/email/password_reset_subject.txt:1
+msgid "TEDx Baghdad tasks: reset your password"
+msgstr "مهام TEDx Baghdad: إعادة تعيين كلمة المرور"
+
+#: apps/accounts/templates/accounts/email/signup_approved.txt:3
+#, python-format
+msgid "Your account was approved. Welcome to the %(team)s team!"
+msgstr "تمت الموافقة على حسابك. أهلًا بك في فريق %(team)s!"
+
+#: apps/accounts/templates/accounts/email/signup_approved.txt:5
+msgid "Log in here with your email and password:"
+msgstr "سجّل الدخول من هنا ببريدك الإلكتروني وكلمة المرور:"
+
+#: apps/accounts/templates/accounts/email/signup_exists.txt:1
+msgid "Hello,"
+msgstr "مرحبًا،"
+
+#: apps/accounts/templates/accounts/email/signup_exists.txt:3
+msgid ""
+"Someone tried to create a TEDx Baghdad task tracker account with this email "
+"address, but you already have an account."
+msgstr ""
+"حاول أحدهم إنشاء حساب في نظام مهام TEDx Baghdad بهذا البريد الإلكتروني، لكن "
+"لديك حساب مسبقًا."
+
+#: apps/accounts/templates/accounts/email/signup_exists.txt:5
+msgid ""
+"If it was you, log in with your email, or use “Forgot password?” on the "
+"login page."
+msgstr ""
+"إذا كنت أنت، سجّل الدخول ببريدك الإلكتروني، أو استخدم «نسيت كلمة المرور؟» في"
+" صفحة تسجيل الدخول."
+
+#: apps/accounts/templates/accounts/email/signup_exists.txt:6
+msgid "If it was not you, you can ignore this email."
+msgstr "إذا لم تكن أنت، يمكنك تجاهل هذه الرسالة."
+
+#: apps/accounts/templates/accounts/email/signup_rejected.txt:3
+msgid ""
+"Your request to join the TEDx Baghdad task tracker was not approved. If you "
+"think this is a mistake, please contact your team leader."
+msgstr ""
+"لم تتم الموافقة على طلب انضمامك إلى نظام مهام TEDx Baghdad. إذا كنت تعتقد أن"
+" هذا خطأ، تواصل مع قائد فريقك."
+
+#: apps/accounts/templates/accounts/login.html:3
+#: apps/accounts/templates/accounts/login.html:9
+#: apps/accounts/templates/accounts/password_reset_complete.html:6
+msgid "Log in"
+msgstr "تسجيل الدخول"
+
+#: apps/accounts/templates/accounts/login.html:11
+msgid "Forgot password?"
+msgstr "نسيت كلمة المرور؟"
+
+#: apps/accounts/templates/accounts/login.html:14
+msgid "New volunteer?"
+msgstr "متطوع جديد؟"
+
+#: apps/accounts/templates/accounts/login.html:15
+#: apps/accounts/templates/accounts/signup.html:3
+#: apps/accounts/templates/accounts/signup.html:5
+msgid "Create an account"
+msgstr "إنشاء حساب"
+
+#: apps/accounts/templates/accounts/member_detail.html:9
+#: apps/accounts/templates/accounts/member_list.html:38
+msgid "Waiting for approval"
+msgstr "بانتظار الموافقة"
+
+#: apps/accounts/templates/accounts/member_detail.html:10
+msgid "Deactivated"
+msgstr "معطّل"
+
+#: apps/accounts/templates/accounts/member_detail.html:17
+#: apps/tasks/templates/tasks/task_detail.html:14
+msgid "Edit"
+msgstr "تعديل"
+
+#: apps/accounts/templates/accounts/member_detail.html:19
+msgid "Give a task"
+msgstr "إعطاء مهمة"
+
+#: apps/accounts/templates/accounts/member_detail.html:24
+#: apps/tasks/templates/tasks/task_list.html:3
+#: apps/tasks/templates/tasks/task_list.html:6 templates/base.html:7
+#: templates/includes/navbar.html:13
+msgid "Tasks"
+msgstr "المهام"
+
+#: apps/accounts/templates/accounts/member_detail.html:25
+msgid "No tasks you can see."
+msgstr "لا توجد مهام يمكنك رؤيتها."
+
+#: apps/accounts/templates/accounts/member_form.html:3
+#: apps/accounts/templates/accounts/member_form.html:6
+#: apps/teams/templates/teams/team_form.html:6
+#, python-format
+msgid "Edit %(name)s"
+msgstr "تعديل %(name)s"
+
+#: apps/accounts/templates/accounts/member_form.html:3
+#: apps/accounts/templates/accounts/member_form.html:6
+#: apps/accounts/templates/accounts/member_list.html:7
+msgid "Add member"
+msgstr "إضافة عضو"
+
+#: apps/accounts/templates/accounts/member_form.html:8
+msgid "The new member gets an email with a link to choose their password."
+msgstr "يصل العضو الجديد بريد إلكتروني فيه رابط لاختيار كلمة المرور."
+
+#: apps/accounts/templates/accounts/member_form.html:8
+#, python-format
+msgid "They will join <strong>%(team)s</strong> as a volunteer."
+msgstr "سينضم إلى <strong>%(team)s</strong> كمتطوع."
+
+#: apps/accounts/templates/accounts/member_form.html:12
+#: apps/accounts/templates/accounts/profile.html:24
+#: apps/tasks/templates/tasks/task_form.html:12
+#: apps/teams/templates/teams/team_form.html:11
+msgid "Save"
+msgstr "حفظ"
+
+#: apps/accounts/templates/accounts/member_form.html:13
+#: apps/tasks/templates/tasks/task_confirm_delete.html:12
+#: apps/tasks/templates/tasks/task_form.html:13
+#: apps/teams/templates/teams/team_form.html:12
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: apps/accounts/templates/accounts/member_list.html:3
+#: apps/accounts/templates/accounts/member_list.html:6
+#: templates/includes/navbar.html:15
+msgid "Members"
+msgstr "الأعضاء"
+
+#: apps/accounts/templates/accounts/member_list.html:11
+msgid "Search by name or email"
+msgstr "ابحث بالاسم أو البريد الإلكتروني"
+
+#: apps/accounts/templates/accounts/member_list.html:14
+#: apps/core/templates/core/dashboard.html:27 apps/tasks/forms.py:97
+msgid "All teams"
+msgstr "كل الفرق"
+
+#: apps/accounts/templates/accounts/member_list.html:20
+msgid "All roles"
+msgstr "كل الأدوار"
+
+#: apps/accounts/templates/accounts/member_list.html:24
+#: apps/tasks/templates/tasks/task_list.html:18
+msgid "Filter"
+msgstr "تصفية"
+
+#: apps/accounts/templates/accounts/member_list.html:25
+msgid "Show deactivated members"
+msgstr "إظهار الأعضاء المعطّلين"
+
+#: apps/accounts/templates/accounts/member_list.html:44
+msgid "No members found."
+msgstr "لم يتم العثور على أعضاء."
+
+#: apps/accounts/templates/accounts/password_change.html:3
+#: apps/accounts/templates/accounts/password_change.html:6
+#: apps/accounts/templates/accounts/password_change.html:11
+#: apps/accounts/templates/accounts/profile.html:25
+#: templates/includes/navbar.html:38
+msgid "Change password"
+msgstr "تغيير كلمة المرور"
+
+#: apps/accounts/templates/accounts/password_reset_complete.html:3
+#: apps/accounts/templates/accounts/password_reset_complete.html:5
+msgid "Your password is saved"
+msgstr "تم حفظ كلمة المرور"
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html:3
+#: apps/accounts/templates/accounts/password_reset_confirm.html:6
+msgid "Choose your password"
+msgstr "اختر كلمة المرور"
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html:10
+msgid "Save password"
+msgstr "حفظ كلمة المرور"
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html:13
+msgid "This link is no longer valid"
+msgstr "هذا الرابط لم يعد صالحًا"
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html:14
+msgid "It was already used or it expired. Ask for a new one."
+msgstr "تم استخدامه سابقًا أو انتهت صلاحيته. اطلب رابطًا جديدًا."
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html:15
+msgid "Send a new link"
+msgstr "إرسال رابط جديد"
+
+#: apps/accounts/templates/accounts/password_reset_done.html:3
+#: apps/accounts/templates/accounts/password_reset_done.html:5
+msgid "Check your email"
+msgstr "تحقق من بريدك الإلكتروني"
+
+#: apps/accounts/templates/accounts/password_reset_done.html:6
+msgid ""
+"If an account exists for that address, a link to reset the password is on "
+"its way."
+msgstr ""
+"إذا كان هناك حساب بهذا العنوان، فرابط إعادة تعيين كلمة المرور في الطريق "
+"إليك."
+
+#: apps/accounts/templates/accounts/password_reset_done.html:7
+#: apps/accounts/templates/accounts/password_reset_form.html:12
+#: apps/accounts/templates/accounts/signup_done.html:7
+msgid "Back to log in"
+msgstr "العودة إلى تسجيل الدخول"
+
+#: apps/accounts/templates/accounts/password_reset_form.html:3
+#: apps/accounts/templates/accounts/password_reset_form.html:5
+msgid "Reset your password"
+msgstr "إعادة تعيين كلمة المرور"
+
+#: apps/accounts/templates/accounts/password_reset_form.html:6
+msgid "Enter your email and we'll send you a link to choose a new password."
+msgstr "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة."
+
+#: apps/accounts/templates/accounts/password_reset_form.html:10
+msgid "Send reset link"
+msgstr "إرسال الرابط"
+
+#: apps/accounts/templates/accounts/profile.html:3
+#: apps/accounts/templates/accounts/profile.html:6
+#: templates/includes/navbar.html:37
+msgid "My profile"
+msgstr "ملفي الشخصي"
+
+#: apps/accounts/templates/accounts/profile.html:16
+msgid "Click your photo to change it (JPEG, PNG or WebP, up to 2 MB)."
+msgstr "اضغط على صورتك لتغييرها (JPEG أو PNG أو WebP، حتى 2 ميغابايت)."
+
+#: apps/accounts/templates/accounts/profile.html:22
+msgid "Your email, role and team are changed by an organizer."
+msgstr "يغيّر المنظّم بريدك الإلكتروني ودورك وفريقك."
+
+#: apps/accounts/templates/accounts/profile.html:28
+msgid "Remove photo"
+msgstr "إزالة الصورة"
+
+#: apps/accounts/templates/accounts/signup.html:6
+msgid ""
+"A leader of the team you choose will approve your account before you can log"
+" in."
+msgstr ""
+"سيوافق قائد الفريق الذي تختاره على حسابك قبل أن تتمكن من تسجيل الدخول."
+
+#: apps/accounts/templates/accounts/signup.html:10
+msgid "Send request"
+msgstr "إرسال الطلب"
+
+#: apps/accounts/templates/accounts/signup.html:12
+msgid "I already have an account"
+msgstr "لدي حساب بالفعل"
+
+#: apps/accounts/templates/accounts/signup_done.html:3
+#: apps/accounts/templates/accounts/signup_done.html:5
+msgid "Request sent"
+msgstr "تم إرسال الطلب"
+
+#: apps/accounts/templates/accounts/signup_done.html:6
+msgid ""
+"Thank you! A team leader will review your request. You will get an email "
+"when your account is approved."
+msgstr ""
+"شكرًا لك! سيراجع قائد الفريق طلبك. ستصلك رسالة عند الموافقة على حسابك."
+
+#: apps/accounts/templates/accounts/signup_requests.html:3
+#: apps/accounts/templates/accounts/signup_requests.html:5
+msgid "Sign-up requests"
+msgstr "طلبات التسجيل"
+
+#: apps/accounts/templates/accounts/signup_requests.html:6
+msgid "People who asked to join any team."
+msgstr "الأشخاص الذين طلبوا الانضمام إلى أي فريق."
+
+#: apps/accounts/templates/accounts/signup_requests.html:6
+#, python-format
+msgid "People who asked to join %(team)s."
+msgstr "الأشخاص الذين طلبوا الانضمام إلى %(team)s."
+
+#: apps/accounts/templates/accounts/signup_requests.html:7
+msgid "Approved people can log in right away as volunteers."
+msgstr "يستطيع من تتم الموافقة عليهم تسجيل الدخول فورًا كمتطوعين."
+
+#: apps/accounts/templates/accounts/signup_requests.html:10
+msgid "Name"
+msgstr "الاسم"
+
+#: apps/accounts/templates/accounts/signup_requests.html:10
+msgid "Asked"
+msgstr "تاريخ الطلب"
+
+#: apps/accounts/templates/accounts/signup_requests.html:22
+msgid "Approve"
+msgstr "موافقة"
+
+#: apps/accounts/templates/accounts/signup_requests.html:23
+msgid "Reject"
+msgstr "رفض"
+
+#: apps/accounts/templates/accounts/signup_requests.html:28
+msgid "No requests waiting."
+msgstr "لا توجد طلبات بالانتظار."
+
+#: apps/accounts/views.py:52
+msgid "Too many sign-up requests from your network. Please try again later."
+msgstr "طلبات تسجيل كثيرة من شبكتك. حاول مرة أخرى لاحقًا."
+
+#: apps/accounts/views.py:89
+#, python-format
+msgid "%(name)s can now log in."
+msgstr "يستطيع %(name)s الآن تسجيل الدخول."
+
+#: apps/accounts/views.py:93
+#, python-format
+msgid "The request from %(name)s was rejected."
+msgstr "تم رفض طلب %(name)s."
+
+#: apps/accounts/views.py:95
+msgid "Choose approve or reject."
+msgstr "اختر الموافقة أو الرفض."
+
+#: apps/accounts/views.py:124
+msgid "Your password was changed."
+msgstr "تم تغيير كلمة المرور."
+
+#: apps/accounts/views.py:209
+#, python-format
+msgid "%(name)s was added and invited by email to set a password."
+msgstr "تمت إضافة %(name)s ودعوته بالبريد الإلكتروني لاختيار كلمة المرور."
+
+#: apps/accounts/views.py:232
+msgid "Member details saved."
+msgstr "تم حفظ بيانات العضو."
+
+#: apps/accounts/views.py:253
+msgid "Your profile was saved."
+msgstr "تم حفظ ملفك الشخصي."
+
+#: apps/core/templates/core/_stats.html:3
+msgid "Open tasks"
+msgstr "المهام المفتوحة"
+
+#: apps/core/templates/core/_stats.html:4
+#: apps/core/templates/core/dashboard.html:20
+#: apps/core/templates/core/dashboard.html:30 apps/notifications/models.py:15
+msgid "Overdue"
+msgstr "متأخرة"
+
+#: apps/core/templates/core/_stats.html:5
+msgid "Due soon"
+msgstr "تستحق قريبًا"
+
+#: apps/core/templates/core/_stats.html:6
+#: apps/core/templates/core/dashboard.html:30 apps/tasks/models.py:41
+msgid "Done"
+msgstr "منجزة"
+
+#: apps/core/templates/core/dashboard.html:3 templates/includes/navbar.html:12
+msgid "Dashboard"
+msgstr "الرئيسية"
+
+#: apps/core/templates/core/dashboard.html:7
+#, python-format
+msgid "Hello, %(name)s"
+msgstr "مرحبًا، %(name)s"
+
+#: apps/core/templates/core/dashboard.html:9
+#: apps/tasks/templates/tasks/task_form.html:3
+#: apps/tasks/templates/tasks/task_form.html:6
+#: apps/tasks/templates/tasks/task_list.html:7
+#: apps/teams/templates/teams/team_detail.html:9
+msgid "New task"
+msgstr "مهمة جديدة"
+
+#: apps/core/templates/core/dashboard.html:14
+msgid "My open tasks"
+msgstr "مهامي المفتوحة"
+
+#: apps/core/templates/core/dashboard.html:15
+msgid "Nothing assigned to you right now."
+msgstr "لا توجد مهام مسندة إليك حاليًا."
+
+#: apps/core/templates/core/dashboard.html:18
+msgid "Waiting for your review"
+msgstr "بانتظار مراجعتك"
+
+#: apps/core/templates/core/dashboard.html:19
+msgid "Nothing to review."
+msgstr "لا شيء للمراجعة."
+
+#: apps/core/templates/core/dashboard.html:20
+#, python-format
+msgid "Overdue in %(team)s"
+msgstr "المتأخرة في %(team)s"
+
+#: apps/core/templates/core/dashboard.html:21
+msgid "No overdue tasks. Great work!"
+msgstr "لا توجد مهام متأخرة. عمل رائع!"
+
+#: apps/core/templates/core/dashboard.html:22
+msgid "Due in the next day"
+msgstr "تستحق خلال اليوم القادم"
+
+#: apps/core/templates/core/dashboard.html:23
+msgid "Nothing due soon."
+msgstr "لا شيء يستحق قريبًا."
+
+#: apps/core/templates/core/dashboard.html:30 apps/tasks/forms.py:95
+msgid "Open"
+msgstr "مفتوحة"
+
+#: apps/notifications/models.py:11
+msgid "Task assigned"
+msgstr "مهمة مسندة"
+
+#: apps/notifications/models.py:12
+msgid "Task updated"
+msgstr "تحديث مهمة"
+
+#: apps/notifications/models.py:13
+msgid "New follow-up"
+msgstr "متابعة جديدة"
+
+#: apps/notifications/models.py:14
+msgid "Deadline soon"
+msgstr "موعد نهائي قريب"
+
+#: apps/notifications/models.py:16
+msgid "New sign-up"
+msgstr "طلب تسجيل جديد"
+
+#: apps/notifications/services.py:60
+msgid "TEDx Baghdad tasks"
+msgstr "مهام TEDx Baghdad"
+
+#: apps/notifications/templates/notifications/email/notification.txt:5
+#: apps/tasks/templates/tasks/_task_table.html:6
+msgid "Task"
+msgstr "المهمة"
+
+#: apps/notifications/templates/notifications/email/notification.txt:7
+#: apps/tasks/templates/tasks/_task_table.html:6
+msgid "Deadline"
+msgstr "الموعد النهائي"
+
+#: apps/notifications/templates/notifications/email/notification.txt:8
+#: apps/tasks/templates/tasks/_task_table.html:6
+msgid "Status"
+msgstr "الحالة"
+
+#: apps/notifications/templates/notifications/email/notification.txt:10
+msgid "Open it here:"
+msgstr "افتحها من هنا:"
+
+#: apps/notifications/templates/notifications/email/notification.txt:12
+msgid "You can turn off these emails on your profile page."
+msgstr "يمكنك إيقاف هذه الرسائل من صفحة ملفك الشخصي."
+
+#: apps/notifications/templates/notifications/list.html:3
+#: apps/notifications/templates/notifications/list.html:6
+#: templates/includes/navbar.html:28
+msgid "Notifications"
+msgstr "الإشعارات"
+
+#: apps/notifications/templates/notifications/list.html:9
+msgid "Mark all as read"
+msgstr "تحديد الكل كمقروء"
+
+#: apps/notifications/templates/notifications/list.html:20
+#, python-format
+msgid "%(time)s ago"
+msgstr "منذ %(time)s"
+
+#: apps/notifications/templates/notifications/list.html:26
+msgid "No notifications yet."
+msgstr "لا توجد إشعارات بعد."
+
+#: apps/tasks/forms.py:28
+msgid "Assigned volunteers"
+msgstr "المتطوعون المسندون"
+
+#: apps/tasks/forms.py:30
+msgid "Reminders are sent before this time and when it passes."
+msgstr "تُرسل التذكيرات قبل هذا الموعد وعند تجاوزه."
+
+#: apps/tasks/forms.py:31 apps/tasks/models.py:57
+msgid "Pick one or more members of the task's team."
+msgstr "اختر عضوًا أو أكثر من فريق المهمة."
+
+#: apps/tasks/forms.py:58
+#, python-format
+msgid "Only members of %(team)s can be assigned (not: %(names)s)."
+msgstr "يمكن إسناد المهمة لأعضاء %(team)s فقط (وليس: %(names)s)."
+
+#: apps/tasks/forms.py:67
+msgid "Follow-up"
+msgstr "المتابعة"
+
+#: apps/tasks/forms.py:67
+msgid "Change status to"
+msgstr "تغيير الحالة إلى"
+
+#: apps/tasks/forms.py:68
+msgid "What's the progress?"
+msgstr "ما مدى التقدم؟"
+
+#: apps/tasks/forms.py:77
+msgid "Keep current status"
+msgstr "إبقاء الحالة الحالية"
+
+#: apps/tasks/forms.py:86
+msgid "Write something first."
+msgstr "اكتب شيئًا أولًا."
+
+#: apps/tasks/forms.py:93
+msgid "Search"
+msgstr "بحث"
+
+#: apps/tasks/forms.py:95
+msgid "Any status"
+msgstr "أي حالة"
+
+#: apps/tasks/forms.py:98
+msgid "Only my tasks"
+msgstr "مهامي فقط"
+
+#: apps/tasks/forms.py:99
+msgid "Overdue only"
+msgstr "المتأخرة فقط"
+
+#: apps/tasks/models.py:37
+msgid "To do"
+msgstr "للتنفيذ"
+
+#: apps/tasks/models.py:38
+msgid "In progress"
+msgstr "قيد التنفيذ"
+
+#: apps/tasks/models.py:39
+msgid "Blocked"
+msgstr "متوقفة"
+
+#: apps/tasks/models.py:40
+msgid "Waiting for review"
+msgstr "بانتظار المراجعة"
+
+#: apps/tasks/models.py:44
+msgid "Low"
+msgstr "منخفضة"
+
+#: apps/tasks/models.py:45
+msgid "Normal"
+msgstr "عادية"
+
+#: apps/tasks/models.py:46 apps/tasks/templates/tasks/_task_table.html:10
+msgid "High"
+msgstr "عالية"
+
+#: apps/tasks/models.py:48
+msgid "title"
+msgstr "العنوان"
+
+#: apps/tasks/models.py:49 apps/teams/models.py:10
+msgid "description"
+msgstr "الوصف"
+
+#: apps/tasks/models.py:55
+msgid "assigned volunteers"
+msgstr "المتطوعون المسندون"
+
+#: apps/tasks/models.py:67
+msgid "start date"
+msgstr "تاريخ البدء"
+
+#: apps/tasks/models.py:68
+msgid "deadline"
+msgstr "الموعد النهائي"
+
+#: apps/tasks/models.py:70
+msgid "status"
+msgstr "الحالة"
+
+#: apps/tasks/models.py:72
+msgid "priority"
+msgstr "الأولوية"
+
+#: apps/tasks/models.py:101
+msgid "The start date must be on or before the deadline."
+msgstr "يجب أن يكون تاريخ البدء في يوم الموعد النهائي أو قبله."
+
+#: apps/tasks/models.py:145
+msgid "follow-up"
+msgstr "المتابعة"
+
+#: apps/tasks/models.py:146
+msgid "change status to"
+msgstr "تغيير الحالة إلى"
+
+#: apps/tasks/reminders.py:55
+#, python-brace-format
+msgid "Overdue: {title} (assigned to {names})"
+msgstr "متأخرة: {title} (مسندة إلى {names})"
+
+#: apps/tasks/reminders.py:74
+#, python-brace-format
+msgid "Deadline soon: {title} is due {due}"
+msgstr "موعد نهائي قريب: {title} تستحق في {due}"
+
+#: apps/tasks/services.py:28
+#, python-brace-format
+msgid "New task from {name}: {title}"
+msgstr "مهمة جديدة من {name}: {title}"
+
+#: apps/tasks/services.py:57
+#, python-brace-format
+msgid "{name} assigned you: {title}"
+msgstr "أسند إليك {name}: {title}"
+
+#: apps/tasks/services.py:65
+#, python-brace-format
+msgid "{name} updated your task: {title}"
+msgstr "حدّث {name} مهمتك: {title}"
+
+#: apps/tasks/services.py:81
+#, python-brace-format
+msgid "{name} posted a follow-up on {title} (now {status})"
+msgstr "أضاف {name} متابعة على {title} (الحالة الآن: {status})"
+
+#: apps/tasks/services.py:87
+#, python-brace-format
+msgid "{name} posted a follow-up on {title}"
+msgstr "أضاف {name} متابعة على {title}"
+
+#: apps/tasks/templates/tasks/_assignees.html:3
+#: apps/tasks/templates/tasks/task_detail.html:56
+msgid "Nobody"
+msgstr "لا أحد"
+
+#: apps/tasks/templates/tasks/_deadline.html:1
+msgid "overdue"
+msgstr "متأخرة"
+
+#: apps/tasks/templates/tasks/_deadline.html:1
+msgid "soon"
+msgstr "قريبًا"
+
+#: apps/tasks/templates/tasks/_task_table.html:6
+#: apps/tasks/templates/tasks/task_detail.html:52
+msgid "Assigned to"
+msgstr "مسندة إلى"
+
+#: apps/tasks/templates/tasks/_task_table.html:17
+msgid "No tasks."
+msgstr "لا توجد مهام."
+
+#: apps/tasks/templates/tasks/task_confirm_delete.html:3
+#: apps/tasks/templates/tasks/task_confirm_delete.html:11
+msgid "Delete task"
+msgstr "حذف المهمة"
+
+#: apps/tasks/templates/tasks/task_confirm_delete.html:7
+#, python-format
+msgid "Delete “%(title)s”?"
+msgstr "حذف «%(title)s»؟"
+
+#: apps/tasks/templates/tasks/task_confirm_delete.html:8
+msgid ""
+"The task and all its follow-ups will be removed. This cannot be undone."
+msgstr "ستُحذف المهمة وكل متابعاتها. لا يمكن التراجع عن ذلك."
+
+#: apps/tasks/templates/tasks/task_detail.html:12
+msgid "No description."
+msgstr "لا يوجد وصف."
+
+#: apps/tasks/templates/tasks/task_detail.html:15
+msgid "Delete"
+msgstr "حذف"
+
+#: apps/tasks/templates/tasks/task_detail.html:19
+msgid "Follow-ups"
+msgstr "المتابعات"
+
+#: apps/tasks/templates/tasks/task_detail.html:27
+msgid "Former member"
+msgstr "عضو سابق"
+
+#: apps/tasks/templates/tasks/task_detail.html:36
+msgid "No follow-ups yet."
+msgstr "لا توجد متابعات بعد."
+
+#: apps/tasks/templates/tasks/task_detail.html:43
+msgid "Post follow-up"
+msgstr "نشر المتابعة"
+
+#: apps/tasks/templates/tasks/task_detail.html:59
+msgid "Priority"
+msgstr "الأولوية"
+
+#: apps/tasks/templates/tasks/task_detail.html:60
+msgid "Timeline"
+msgstr "الجدول الزمني"
+
+#: apps/tasks/templates/tasks/task_detail.html:62
+msgid "Completed"
+msgstr "اكتملت"
+
+#: apps/tasks/templates/tasks/task_detail.html:63
+msgid "Given by"
+msgstr "أعطاها"
+
+#: apps/tasks/templates/tasks/task_detail.html:72
+msgid "Reopen task"
+msgstr "إعادة فتح المهمة"
+
+#: apps/tasks/templates/tasks/task_detail.html:74
+msgid "Approve and mark as done"
+msgstr "الموافقة وتحديدها كمنجزة"
+
+#: apps/tasks/templates/tasks/task_detail.html:75
+msgid "Send back for more work"
+msgstr "إعادتها لمزيد من العمل"
+
+#: apps/tasks/templates/tasks/task_detail.html:77
+msgid "Mark as done"
+msgstr "تحديد كمنجزة"
+
+#: apps/tasks/templates/tasks/task_detail.html:80
+msgid "I finished: send for review"
+msgstr "انتهيت: أرسلها للمراجعة"
+
+#: apps/tasks/templates/tasks/task_detail.html:81
+msgid "Your team leader checks it and marks it done."
+msgstr "يراجعها قائد فريقك ويحددها كمنجزة."
+
+#: apps/tasks/templates/tasks/task_detail.html:86
+msgid "Waiting for a team leader to review this task."
+msgstr "بانتظار أن يراجع قائد الفريق هذه المهمة."
+
+#: apps/tasks/templates/tasks/task_form.html:3
+#: apps/tasks/templates/tasks/task_form.html:6
+msgid "Edit task"
+msgstr "تعديل المهمة"
+
+#: apps/tasks/templates/tasks/task_form.html:12
+msgid "Create and notify"
+msgstr "إنشاء وإشعار"
+
+#: apps/tasks/templates/tasks/task_list.html:21
+msgid "No tasks match these filters."
+msgstr "لا توجد مهام تطابق هذه التصفية."
+
+#: apps/tasks/views.py:94
+#, python-format
+msgid "Task created and %(count)d volunteer notified."
+msgid_plural "Task created and %(count)d volunteers notified."
+msgstr[0] "تم إنشاء المهمة ولم يُشعَر أي متطوع."
+msgstr[1] "تم إنشاء المهمة وإشعار متطوع واحد."
+msgstr[2] "تم إنشاء المهمة وإشعار متطوعَين."
+msgstr[3] "تم إنشاء المهمة وإشعار %(count)d متطوعين."
+msgstr[4] "تم إنشاء المهمة وإشعار %(count)d متطوعًا."
+msgstr[5] "تم إنشاء المهمة وإشعار %(count)d متطوع."
+
+#: apps/tasks/views.py:119
+msgid "Task saved."
+msgstr "تم حفظ المهمة."
+
+#: apps/tasks/views.py:140
+msgid "Follow-up posted."
+msgstr "تم نشر المتابعة."
+
+#: apps/tasks/views.py:168
+#, python-format
+msgid "Task “%(title)s” was deleted."
+msgstr "تم حذف المهمة «%(title)s»."
+
+#: apps/teams/models.py:9
+msgid "name"
+msgstr "الاسم"
+
+#: apps/teams/templates/teams/team_detail.html:8
+#: apps/teams/templates/teams/team_form.html:3
+msgid "Edit team"
+msgstr "تعديل الفريق"
+
+#: apps/teams/templates/teams/team_detail.html:16
+msgid "Leaders"
+msgstr "القادة"
+
+#: apps/teams/templates/teams/team_detail.html:18
+msgid "No leader yet."
+msgstr "لا يوجد قائد بعد."
+
+#: apps/teams/templates/teams/team_detail.html:20
+#, python-format
+msgid "Volunteers (%(count)s)"
+msgstr "المتطوعون (%(count)s)"
+
+#: apps/teams/templates/teams/team_detail.html:22
+msgid "No volunteers yet."
+msgstr "لا يوجد متطوعون بعد."
+
+#: apps/teams/templates/teams/team_form.html:3
+#: apps/teams/templates/teams/team_form.html:6
+#: apps/teams/templates/teams/team_list.html:7
+msgid "New team"
+msgstr "فريق جديد"
+
+#: apps/teams/templates/teams/team_list.html:3
+#: apps/teams/templates/teams/team_list.html:6
+#: templates/includes/navbar.html:14
+msgid "Teams"
+msgstr "الفرق"
+
+#: apps/teams/templates/teams/team_list.html:16
+#, python-format
+msgid "%(counter)s member"
+msgid_plural "%(counter)s members"
+msgstr[0] "لا أعضاء"
+msgstr[1] "عضو واحد"
+msgstr[2] "عضوان"
+msgstr[3] "%(counter)s أعضاء"
+msgstr[4] "%(counter)s عضوًا"
+msgstr[5] "%(counter)s عضو"
+
+#: apps/teams/templates/teams/team_list.html:21
+msgid "No teams yet."
+msgstr "لا توجد فرق بعد."
+
+#: apps/teams/views.py:63
+msgid "Team created."
+msgstr "تم إنشاء الفريق."
+
+#: apps/teams/views.py:73
+msgid "Team saved."
+msgstr "تم حفظ الفريق."
+
+#: config/settings/base.py:126
+msgid "English"
+msgstr "English"
+
+#: config/settings/base.py:126
+msgid "Arabic"
+msgstr "العربية"
+
+#: templates/403.html:3 templates/403.html:6
+msgid "You don't have access"
+msgstr "ليست لديك صلاحية"
+
+#: templates/403.html:7
+msgid "This page is only available to team leaders or organizers."
+msgstr "هذه الصفحة متاحة لقادة الفرق والمنظّمين فقط."
+
+#: templates/403.html:8 templates/403_csrf.html:7 templates/404.html:8
+#: templates/500.html:8
+msgid "Back to the dashboard"
+msgstr "العودة إلى الرئيسية"
+
+#: templates/403_csrf.html:3 templates/403_csrf.html:5
+msgid "This form has expired"
+msgstr "انتهت صلاحية هذا النموذج"
+
+#: templates/403_csrf.html:6
+msgid ""
+"For your security, forms expire. Go back, reload the page and try again."
+msgstr "لحمايتك، تنتهي صلاحية النماذج. ارجع وأعد تحميل الصفحة وحاول مرة أخرى."
+
+#: templates/404.html:3 templates/404.html:6
+msgid "Page not found"
+msgstr "الصفحة غير موجودة"
+
+#: templates/404.html:7
+msgid "This page doesn't exist, or you don't have access to it."
+msgstr "هذه الصفحة غير موجودة، أو ليست لديك صلاحية الوصول إليها."
+
+#: templates/500.html:3 templates/500.html:6
+msgid "Something went wrong"
+msgstr "حدث خطأ ما"
+
+#: templates/500.html:7
+msgid "The error was logged. Please try again in a moment."
+msgstr "تم تسجيل الخطأ. حاول مرة أخرى بعد قليل."
+
+#: templates/includes/field.html:13
+msgid "No members to choose from yet."
+msgstr "لا يوجد أعضاء للاختيار منهم بعد."
+
+#: templates/includes/messages.html:5
+msgid "Close"
+msgstr "إغلاق"
+
+#: templates/includes/navbar.html:7
+msgid "Toggle navigation"
+msgstr "إظهار القائمة"
+
+#: templates/includes/navbar.html:19
+msgid "Sign-ups"
+msgstr "طلبات التسجيل"
+
+#: templates/includes/navbar.html:42
+msgid "Log out"
+msgstr "تسجيل الخروج"
+
+#: templates/includes/pagination.html:3
+msgid "Pages"
+msgstr "الصفحات"
+
+#: templates/includes/pagination.html:6
+msgid "Previous"
+msgstr "السابق"
+
+#: templates/includes/pagination.html:8
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "صفحة %(number)s من %(total)s"
+
+#: templates/includes/pagination.html:10
+msgid "Next"
+msgstr "التالي"

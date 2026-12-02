@@ -1,20 +1,20 @@
 {# A list of tasks. Usage: {% include "tasks/_task_table.html" with tasks=... empty_text="..." %} #}
-{% load members %}
+{% load members i18n %}
 <div class="card mb-4">
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Task</th><th>Assigned to</th><th>Team</th><th>Deadline</th><th>Status</th></tr></thead>
+      <thead><tr><th>{% translate "Task" %}</th><th>{% translate "Assigned to" %}</th><th>{% translate "Team" %}</th><th>{% translate "Deadline" %}</th><th>{% translate "Status" %}</th></tr></thead>
       <tbody>
       {% for task in tasks %}
         <tr>
-          <td><a class="fw-semibold" href="{{ task.get_absolute_url }}">{{ task.title }}</a>{% if task.priority == "high" %} <span class="priority-high small">High</span>{% endif %}</td>
+          <td><a class="fw-semibold" href="{{ task.get_absolute_url }}">{{ task.title }}</a>{% if task.priority == "high" %} <span class="priority-high small">{% translate "High" %}</span>{% endif %}</td>
           <td>{% include "tasks/_assignees.html" %}</td>
           <td>{{ task.team }}</td>
           <td class="text-nowrap">{% include "tasks/_deadline.html" %}</td>
           <td>{% include "tasks/_status_badge.html" %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="5" class="text-muted text-center py-4">{{ empty_text|default:"No tasks." }}</td></tr>
+        <tr><td colspan="5" class="text-muted text-center py-4">{% if empty_text %}{{ empty_text }}{% else %}{% translate "No tasks." %}{% endif %}</td></tr>
       {% endfor %}
       </tbody>
     </table>

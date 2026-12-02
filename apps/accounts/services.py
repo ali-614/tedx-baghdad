@@ -9,8 +9,10 @@ from django.core.mail import send_mail
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils import translation
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
+from django.utils.translation import gettext as _
 
 from .models import User
 
@@ -33,6 +35,7 @@ def create_member(form, invited_by: User) -> User:
     "forgot password" page also works if the invitation email is lost.
     """
     user = form.save(commit=False)
+    user.language = translation.get_language() or "en"  # invite in the inviter's language
     user.set_password(secrets.token_urlsafe(32))
     user.save()
     transaction.on_commit(lambda: send_invitation(user, invited_by))
@@ -42,12 +45,13 @@ def create_member(form, invited_by: User) -> User:
 def send_invitation(user: User, invited_by: User) -> None:
     context = {"user": user, "invited_by": invited_by, "link": set_password_link(user)}
     try:
-        send_mail(
-            subject="You're invited to the TEDx Baghdad task tracker",
-            message=render_to_string("accounts/email/invitation.txt", context),
-            from_email=None,
-            recipient_list=[user.email],
-        )
+        with translation.override(user.language):
+            send_mail(
+                subject=_("You're invited to the TEDx Baghdad task tracker"),
+                message=render_to_string("accounts/email/invitation.txt", context),
+                from_email=None,
+                recipient_list=[user.email],
+            )
     except Exception:  # never break the request because SMTP is down
         logger.exception("Could not send invitation email to user %s", user.pk)
 

@@ -14,6 +14,7 @@ from io import BytesIO
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
+from django.utils.translation import gettext as _
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
@@ -24,7 +25,9 @@ def process_avatar(uploaded_file) -> ContentFile:
     """Validate an uploaded image and return a cleaned JPEG ready to save."""
     max_bytes = settings.AVATAR_MAX_BYTES
     if uploaded_file.size > max_bytes:
-        raise ValidationError(f"The photo must be smaller than {max_bytes // (1024 * 1024)} MB.")
+        raise ValidationError(
+            _("The photo must be smaller than %(size)s MB.") % {"size": max_bytes // (1024 * 1024)}
+        )
 
     try:
         uploaded_file.seek(0)
@@ -33,12 +36,12 @@ def process_avatar(uploaded_file) -> ContentFile:
             width, height = probe.size
             probe.verify()  # detects truncated / corrupted files
     except (UnidentifiedImageError, OSError, SyntaxError, ValueError, Image.DecompressionBombError) as exc:
-        raise ValidationError("Upload a valid JPEG, PNG or WebP image.") from exc
+        raise ValidationError(_("Upload a valid JPEG, PNG or WebP image.")) from exc
 
     if image_format not in ALLOWED_FORMATS:
-        raise ValidationError("Upload a valid JPEG, PNG or WebP image.")
+        raise ValidationError(_("Upload a valid JPEG, PNG or WebP image."))
     if width * height > MAX_SOURCE_PIXELS:
-        raise ValidationError("This image is too large. Please upload a smaller photo.")
+        raise ValidationError(_("This image is too large. Please upload a smaller photo."))
 
     try:
         uploaded_file.seek(0)
@@ -49,6 +52,6 @@ def process_avatar(uploaded_file) -> ContentFile:
             output = BytesIO()
             image.save(output, format="JPEG", quality=85, optimize=True)
     except (OSError, ValueError, Image.DecompressionBombError) as exc:
-        raise ValidationError("This image could not be processed. Please try another photo.") from exc
+        raise ValidationError(_("This image could not be processed. Please try another photo.")) from exc
 
     return ContentFile(output.getvalue(), name="avatar.jpg")

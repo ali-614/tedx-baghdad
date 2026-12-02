@@ -4,6 +4,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_http_methods, require_POST
 from django.views.generic import CreateView, ListView, UpdateView
 
@@ -87,7 +89,13 @@ class TaskCreateView(LoginRequiredMixin, CreateView):
         task = services.create_task(form, created_by=self.request.user)
         count = task.assignees.count()
         messages.success(
-            self.request, f"Task created and {count} volunteer{'s' if count != 1 else ''} notified."
+            self.request,
+            ngettext(
+                "Task created and %(count)d volunteer notified.",
+                "Task created and %(count)d volunteers notified.",
+                count,
+            )
+            % {"count": count},
         )
         return redirect(task)
 
@@ -108,7 +116,7 @@ class TaskUpdateView(LoginRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         task = services.update_task(form, edited_by=self.request.user)
-        messages.success(self.request, "Task saved.")
+        messages.success(self.request, _("Task saved."))
         return redirect(task)
 
 
@@ -129,7 +137,7 @@ def task_detail(request, pk):
             services.add_follow_up(
                 task, request.user, form.cleaned_data["body"], form.cleaned_data.get("new_status", "")
             )
-            messages.success(request, "Follow-up posted.")
+            messages.success(request, _("Follow-up posted."))
             return redirect(task)
     elif may_follow_up:
         form = FollowUpForm(task=task, allowed_statuses=statuses)
@@ -157,7 +165,7 @@ def task_delete(request, pk):
     if request.method == "POST":
         title = task.title
         services.delete_task(task)
-        messages.success(request, f"Task “{title}” was deleted.")
+        messages.success(request, _("Task “%(title)s” was deleted.") % {"title": title})
         return redirect("tasks:list")
     return render(request, "tasks/task_confirm_delete.html", {"task": task})
 

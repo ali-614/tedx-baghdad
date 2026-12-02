@@ -1,6 +1,7 @@
+{% load i18n %}
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="stat-value">{{ stats.open }}</div><div class="text-muted small">Open tasks</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card stat-card stat-alert"><div class="card-body"><div class="stat-value">{{ stats.overdue }}</div><div class="text-muted small">Overdue</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="stat-value">{{ stats.due_soon }}</div><div class="text-muted small">Due soon</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="stat-value">{{ stats.done }}</div><div class="text-muted small">Done</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="stat-value">{{ stats.open }}</div><div class="text-muted small">{% translate "Open tasks" %}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card stat-alert"><div class="card-body"><div class="stat-value">{{ stats.overdue }}</div><div class="text-muted small">{% translate "Overdue" %}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="stat-value">{{ stats.due_soon }}</div><div class="text-muted small">{% translate "Due soon" %}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="stat-value">{{ stats.done }}</div><div class="text-muted small">{% translate "Done" %}</div></div></div></div>
 </div>

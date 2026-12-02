@@ -1,27 +1,30 @@
 from django import forms
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.password_validation import password_validators_help_texts, validate_password
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
 
 from apps.core.forms import BootstrapFormMixin
 from apps.teams.models import Team
 
 from . import throttling
 from .images import process_avatar
-from .models import Role, User
+from .models import Role, User, phone_validator
 
 
 class LoginForm(BootstrapFormMixin, AuthenticationForm):
     """Email + password login with brute-force lockout (see throttling.py)."""
 
     username = forms.EmailField(
-        label="Email", widget=forms.EmailInput(attrs={"autofocus": True, "autocomplete": "email"})
+        label=_("Email"), widget=forms.EmailInput(attrs={"autofocus": True, "autocomplete": "email"})
     )
 
     error_messages = {
         **AuthenticationForm.error_messages,
-        "invalid_login": "Incorrect email or password.",
-        "locked_out": "Too many failed attempts. Please wait 15 minutes or reset your password.",
+        "invalid_login": _("Incorrect email or password."),
+        "locked_out": _("Too many failed attempts. Please wait 15 minutes or reset your password."),
+        "pending": _("Your account is waiting for approval by a team leader. You will get an email."),
     }
 
     def clean(self):
@@ -36,6 +39,10 @@ class LoginForm(BootstrapFormMixin, AuthenticationForm):
         self.user_cache = authenticate(self.request, username=email, password=password)
         if self.user_cache is None:
             throttling.register_failure(email)
+            # Explain a pending sign-up, but only to someone who knows its password.
+            pending = User.objects.filter(email__iexact=email, signup_pending=True, is_active=False).first()
+            if pending is not None and pending.check_password(password):
+                raise ValidationError(self.error_messages["pending"], code="pending")
             raise self.get_invalid_login_error()
 
         throttling.reset_failures(email)
@@ -74,7 +81,7 @@ class MemberForm(BootstrapFormMixin, AvatarFieldMixin, forms.ModelForm):
         model = User
         fields = ["full_name", "email", "phone", "avatar", "team", "role", "is_active"]
         widgets = {"avatar": forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"})}
-        labels = {"is_active": "Active (can log in)"}
+        labels = {"is_active": _("Active (can log in)")}
 
     def __init__(self, *args, editor: User, **kwargs):
         super().__init__(*args, **kwargs)
@@ -101,7 +108,7 @@ class MemberForm(BootstrapFormMixin, AvatarFieldMixin, forms.ModelForm):
         email = self.cleaned_data["email"].strip().lower()  # only runs when the field is shown
         clash = User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk)
         if clash.exists():
-            raise ValidationError("A member with this email already exists.")
+            raise ValidationError(_("A member with this email already exists."))
         return email
 
     def clean(self):
@@ -109,4 +116,59 @@ class MemberForm(BootstrapFormMixin, AvatarFieldMixin, forms.ModelForm):
         if not self.editor.is_organizer:
             self.instance.team_id = self.editor.team_id
             self.instance.role = Role.VOLUNTEER
+        return cleaned
+
+
+class SignupForm(BootstrapFormMixin, forms.Form):
+    """
+    "Create an account" on the login page. A plain Form (not a ModelForm) on
+    purpose: a ModelForm would say "this email already exists", which tells
+    strangers who is registered. See signup.py for the full flow.
+    """
+
+    full_name = forms.CharField(label=_("Full name"), max_length=120)
+    email = forms.EmailField(label=_("Email"), widget=forms.EmailInput(attrs={"autocomplete": "email"}))
+    phone = forms.CharField(label=_("Phone"), max_length=20, required=False, validators=[phone_validator])
+    team = forms.ModelChoiceField(
+        label=_("Team"),
+        queryset=Team.objects.all(),
+        empty_label=_("Choose your team"),
+        help_text=_("A leader of this team approves your account."),
+    )
+    password1 = forms.CharField(
+        label=_("Password"),
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+    )
+    password2 = forms.CharField(
+        label=_("Repeat password"),
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Built per request so the rules appear in the visitor's language.
+        self.fields["password1"].help_text = " ".join(password_validators_help_texts())
+
+    def clean_email(self):
+        return self.cleaned_data["email"].strip().lower()
+
+    def clean_full_name(self):
+        name = " ".join(self.cleaned_data["full_name"].split())
+        if not name:
+            raise ValidationError(_("Enter your name."))
+        return name
+
+    def clean(self):
+        cleaned = super().clean()
+        password1, password2 = cleaned.get("password1"), cleaned.get("password2")
+        if password1 and password2 and password1 != password2:
+            self.add_error("password2", _("The two passwords are different."))
+        elif password1:
+            candidate = User(email=cleaned.get("email", ""), full_name=cleaned.get("full_name", ""))
+            try:
+                validate_password(password1, user=candidate)
+            except ValidationError as error:
+                self.add_error("password1", error)
         return cleaned

@@ -8,7 +8,7 @@ from django.conf import settings
 CONTENT_SECURITY_POLICY = "; ".join(
     [
         "default-src 'self'",
-        "img-src 'self' data:",
+        "img-src 'self' data: blob:",  # blob: = preview of a photo before upload
         "style-src 'self'",
         "script-src 'self'",
         "font-src 'self'",

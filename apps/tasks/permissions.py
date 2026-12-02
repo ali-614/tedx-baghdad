@@ -37,6 +37,8 @@ def can_edit_task(user: User, task: Task) -> bool:
 
 
 def can_post_follow_up(user: User, task: Task) -> bool:
+    if task.status == Task.Status.DONE:
+        return False
     return can_edit_task(user, task) or (user.is_active and task.is_assigned_to(user))
 
 

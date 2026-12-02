@@ -11,6 +11,7 @@ so reviewers can check them quickly. Most items have a test in `apps/*/tests/`.
 | The sign-up form only accepts name, email, phone, team and password; forged `role`, `is_staff`, `is_active` fields are ignored | `apps/accounts/forms.py::SignupForm` (tested) |
 | Sign-up never reveals whether an email is registered: same page either way, and the real owner gets an email | `apps/accounts/signup.py::request_account` (tested) |
 | Sign-up requests are limited per IP address (`SIGNUP_MAX_PER_HOUR`, default 20) | `apps/accounts/signup.py::is_rate_limited` (tested) |
+| A photo sent with a sign-up goes through the same checks and re-encoding as profile photos, and only that request's reviewers can open it | `apps/accounts/forms.py::SignupForm`, `apps/accounts/views.py::avatar` (tested) |
 | Leaders only see and review requests for their own team; other teams' requests are a 404; approve/reject is POST-only | `apps/accounts/signup.py::reviewable_signups` (tested) |
 | "Waiting for approval" is only shown after the correct password, so it can't be used to discover emails | `apps/accounts/forms.py::LoginForm` (tested) |
 | Invitation and reset links are single-use Django tokens, valid 3 days | `PASSWORD_RESET_TIMEOUT` in `config/settings/base.py` |

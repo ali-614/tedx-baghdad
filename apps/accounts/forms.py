@@ -119,7 +119,7 @@ class MemberForm(BootstrapFormMixin, AvatarFieldMixin, forms.ModelForm):
         return cleaned
 
 
-class SignupForm(BootstrapFormMixin, forms.Form):
+class SignupForm(BootstrapFormMixin, AvatarFieldMixin, forms.Form):
     """
     "Create an account" on the login page. A plain Form (not a ModelForm) on
     purpose: a ModelForm would say "this email already exists", which tells
@@ -129,6 +129,12 @@ class SignupForm(BootstrapFormMixin, forms.Form):
     full_name = forms.CharField(label=_("Full name"), max_length=120)
     email = forms.EmailField(label=_("Email"), widget=forms.EmailInput(attrs={"autocomplete": "email"}))
     phone = forms.CharField(label=_("Phone"), max_length=20, required=False, validators=[phone_validator])
+    # Optional. Checked and re-encoded like every other photo (AvatarFieldMixin -> images.py).
+    avatar = forms.FileField(
+        label=_("Photo"),
+        required=False,
+        widget=forms.FileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
+    )
     team = forms.ModelChoiceField(
         label=_("Team"),
         queryset=Team.objects.all(),

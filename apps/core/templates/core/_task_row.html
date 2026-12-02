@@ -1,0 +1,13 @@
+{% load i18n %}{# One task in a dashboard panel (see _task_panel.html). #}
+<li class="task-row">
+  <div class="min-w-0">
+    <a class="task-row-title" href="{{ task.get_absolute_url }}">{{ task.title }}</a>{% if task.priority == "high" %}<span class="priority-flag">{% translate "High" %}</span>{% endif %}
+    <div class="task-row-meta">
+      {% if compact %}{% include "tasks/_deadline.html" %} · {% endif %}{% if show_team %}{{ task.team }} · {% endif %}{% for member in task.assignees.all %}{% if forloop.counter <= 2 %}{% if forloop.counter == 2 %}{% if LANGUAGE_BIDI %}، {% else %}, {% endif %}{% endif %}{{ member.full_name }}{% elif forloop.counter == 3 %} +{{ forloop.revcounter }}{% endif %}{% empty %}{% translate "Nobody" %}{% endfor %}
+    </div>
+  </div>
+  <div class="task-row-end">
+    {% if not compact %}<span class="task-row-deadline">{% include "tasks/_deadline.html" %}</span>{% endif %}
+    {% include "tasks/_status_badge.html" %}
+  </div>
+</li>

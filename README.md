@@ -41,7 +41,7 @@ The rules live in `apps/tasks/permissions.py` (`allowed_statuses`). Tasks waitin
   Members can turn email off on their profile page.
 * **Accounts:** two ways in.
   1. An organizer or leader adds a member, and the member gets an email with a link to choose their password.
-  2. A new volunteer clicks **Create an account** on the login page, fills in their details and picks a team.
+  2. A new volunteer clicks **Create an account** on the login page, fills in their details (photo optional) and picks a team.
      The account stays switched off until a leader of that team (or an organizer) approves it on the
      **Sign-ups** page (the top bar shows how many are waiting). Approving lets them log in; rejecting
      deletes the request. Either way they get an email. Code: `apps/accounts/signup.py`.
@@ -99,6 +99,7 @@ Every app follows the same layout, so once you know one you know them all:
 | Navbar / page layout | `templates/base.html`, `templates/includes/navbar.html` |
 | Task form fields or validation | `apps/tasks/forms.py` and `Task.clean()` in `apps/tasks/models.py` |
 | Dashboard numbers | `apps/core/views.py` |
+| Dashboard look | `apps/core/templates/core/` (`dashboard.html`, `_stats.html`, `_task_panel.html`, `_task_row.html`, `_team_overview.html`) and the "Dashboard" part of `static/css/tedx.css` |
 | A word is wrong or still English in Arabic | `locale/ar/LC_MESSAGES/django.po` (see "Translations") |
 | Sign-up requests / approvals | `apps/accounts/signup.py` |
 | Arabic layout looks wrong (right-to-left) | `templates/base.html` (`dir`), `static/css/tedx.css` |

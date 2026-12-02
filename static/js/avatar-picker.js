@@ -1,7 +1,8 @@
 /*
  * Clickable profile photo (see apps/accounts/templates/accounts/_avatar_picker.html).
  *
- * When a photo is chosen: check its size, show a preview, then save the form.
+ * When a photo is chosen: check its size, show a preview, then save the form
+ * (unless data-autosave="false": then it is only previewed).
  * The server checks the photo again; this file only makes it nicer to use.
  * No inline scripts: the Content-Security-Policy forbids them.
  */
@@ -32,6 +33,9 @@
       img.alt = "New photo";
       img.className = "avatar avatar-lg";
       preview.replaceChildren(img);
+
+      // On the sign-up page the photo is sent together with the rest of the form.
+      if (picker.dataset.autosave === "false") return;
 
       picker.classList.add("is-saving");
       overlay.textContent = overlay.dataset.savingText;

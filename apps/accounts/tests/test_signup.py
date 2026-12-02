@@ -2,11 +2,12 @@
 
 from django.core import mail
 from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.accounts.models import Role, User
-from apps.core.tests.factories import PASSWORD, WorldMixin, make_user
+from apps.core.tests.factories import PASSWORD, WorldMixin, image_upload, make_user
 from apps.notifications.models import Notification
 
 
@@ -184,3 +185,60 @@ class SignupReviewTests(WorldMixin, TestCase):
         self.client.force_login(self.leader)
         response = self.client.get(reverse("core:dashboard"))
         self.assertContains(response, reverse("accounts:signup_requests"))
+
+
+class SignupPhotoTests(WorldMixin, TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def sign_up(self, avatar):
+        data = {
+            "full_name": "Photo Person",
+            "email": "photo@example.com",
+            "phone": "",
+            "team": self.speakers.pk,
+            "password1": PASSWORD,
+            "password2": PASSWORD,
+            "avatar": avatar,
+        }
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(reverse("accounts:signup"), data)
+
+    def test_photo_is_saved_re_encoded_under_a_random_name(self):
+        response = self.sign_up(image_upload())
+        self.assertRedirects(response, reverse("accounts:signup_done"))
+        user = User.objects.get(email="photo@example.com")
+        self.assertTrue(user.avatar.name.startswith("avatars/"))
+        self.assertTrue(user.avatar.name.endswith(".jpg"))
+        self.assertNotIn("photo.png", user.avatar.name)
+
+    def test_photo_is_optional(self):
+        self.sign_up("")
+        self.assertFalse(User.objects.get(email="photo@example.com").avatar)
+
+    def test_fake_image_is_rejected(self):
+        fake = SimpleUploadedFile("evil.png", b"<?php echo 1; ?>", content_type="image/png")
+        response = self.sign_up(fake)
+        self.assertContains(response, "Upload a valid JPEG, PNG or WebP image.")
+        self.assertFalse(User.objects.filter(email="photo@example.com").exists())
+
+    def test_request_photo_only_visible_to_its_reviewers(self):
+        self.sign_up(image_upload())
+        user = User.objects.get(email="photo@example.com")
+        url = reverse("accounts:avatar", args=[user.pk])
+        self.client.force_login(self.volunteer)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.force_login(self.other_leader)  # leads another team
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.force_login(self.leader)
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_reject_deletes_the_photo_file(self):
+        self.sign_up(image_upload())
+        user = User.objects.get(email="photo@example.com")
+        name, storage = user.avatar.name, user.avatar.storage
+        self.assertTrue(storage.exists(name))
+        self.client.force_login(self.leader)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("accounts:signup_review", args=[user.pk]), {"decision": "reject"})
+        self.assertFalse(storage.exists(name))

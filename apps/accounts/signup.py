@@ -100,6 +100,8 @@ def request_account(data: dict) -> User | None:
         signup_pending=True,
         language=translation.get_language() or "en",
     )
+    if data.get("avatar"):
+        user.avatar = data["avatar"]  # already re-encoded by the form; stored under a random name
     user.set_password(data["password1"])
     user.save()
 
@@ -125,6 +127,8 @@ def approve(member: User) -> None:
 def reject(member: User) -> None:
     email, language = member.email, member.language
     context = {"name": member.full_name}
+    if member.avatar:
+        member.avatar.delete(save=False)
     member.delete()  # a pending account never logged in and owns no data
     transaction.on_commit(
         lambda: _email(email, "accounts/email/signup_rejected.txt", context, language=language)

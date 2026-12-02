@@ -46,7 +46,7 @@ class LoginView(auth_views.LoginView):
 def signup_view(request):
     if request.user.is_authenticated:
         return redirect("core:dashboard")
-    form = SignupForm(request.POST or None)
+    form = SignupForm(request.POST or None, request.FILES or None)
     if request.method == "POST":
         if signup.is_rate_limited(request):
             form.add_error(None, _("Too many sign-up requests from your network. Please try again later."))
@@ -55,7 +55,9 @@ def signup_view(request):
             signup.request_account(form.cleaned_data)
             # Same page whether or not the email was already registered (no account enumeration).
             return redirect("accounts:signup_done")
-    return render(request, "accounts/signup.html", {"form": form})
+    return render(
+        request, "accounts/signup.html", {"form": form, "avatar_max_bytes": settings.AVATAR_MAX_BYTES}
+    )
 
 
 @require_GET
@@ -268,6 +270,9 @@ def avatar(request, pk):
     """
     member = get_object_or_404(User, pk=pk)
     if not member.avatar:
+        raise Http404
+    # A sign-up request's photo is only for the people who review it.
+    if member.signup_pending and not signup.reviewable_signups(request.user).filter(pk=pk).exists():
         raise Http404
     try:
         handle = member.avatar.open("rb")

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n members %}
 {% block title %}{% translate "Sign-up requests" %}{% endblock %}
 {% block content %}
 <h1 class="page-title h3 mb-2">{% translate "Sign-up requests" %}</h1>
@@ -11,7 +11,7 @@
     <tbody>
     {% for member in requests %}
       <tr>
-        <td class="fw-semibold">{{ member.full_name }}</td>
+        <td class="fw-semibold text-nowrap">{% avatar member "sm" %} {{ member.full_name }}</td>
         <td>{{ member.email }}</td>
         <td>{{ member.phone|default:"—" }}</td>
         <td>{{ member.team }}</td>

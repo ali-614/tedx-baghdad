@@ -10,7 +10,13 @@ from django.views.generic import CreateView, ListView, UpdateView
 from . import services
 from .forms import FollowUpForm, TaskFilterForm, TaskForm
 from .models import Task
-from .permissions import can_create_tasks, can_edit_task, can_post_follow_up, visible_tasks
+from .permissions import (
+    allowed_statuses,
+    can_create_tasks,
+    can_edit_task,
+    can_post_follow_up,
+    visible_tasks,
+)
 
 
 def get_visible_task_or_404(user, pk) -> Task:
@@ -112,20 +118,21 @@ def task_detail(request, pk):
     """Task page: details, follow-up history and the follow-up form."""
     task = get_visible_task_or_404(request.user, pk)
     may_follow_up = can_post_follow_up(request.user, task)
+    statuses = allowed_statuses(request.user, task)
 
     form = None
     if request.method == "POST":
         if not may_follow_up:
             raise PermissionDenied
-        form = FollowUpForm(request.POST, task=task)
+        form = FollowUpForm(request.POST, task=task, allowed_statuses=statuses)
         if form.is_valid():
             services.add_follow_up(
-                task, request.user, form.cleaned_data["body"], form.cleaned_data["new_status"]
+                task, request.user, form.cleaned_data["body"], form.cleaned_data.get("new_status", "")
             )
             messages.success(request, "Follow-up posted.")
             return redirect(task)
     elif may_follow_up:
-        form = FollowUpForm(task=task)
+        form = FollowUpForm(task=task, allowed_statuses=statuses)
 
     return render(
         request,
@@ -135,6 +142,7 @@ def task_detail(request, pk):
             "follow_ups": task.follow_ups.select_related("author"),
             "form": form,
             "can_edit": can_edit_task(request.user, task),
+            "allowed_statuses": statuses,
         },
     )
 
@@ -157,14 +165,14 @@ def task_delete(request, pk):
 @login_required
 @require_POST
 def task_quick_status(request, pk):
-    """Assignee / leader marks a task done or reopens it from the task page."""
+    """One-click status buttons on the task page (Mark as done, Reopen, Submit for review)."""
     task = get_visible_task_or_404(request.user, pk)
-    if not can_post_follow_up(request.user, task):
+    statuses = allowed_statuses(request.user, task)
+    if not statuses:
         raise PermissionDenied
     new_status = request.POST.get("status", "")
-    if new_status not in Task.Status.values or new_status == task.status:
-        messages.error(request, "Invalid status.")
-        return redirect(task)
+    if new_status not in statuses:
+        raise PermissionDenied  # e.g. a volunteer trying to mark a task Done
     services.add_follow_up(
         task, request.user, f"Changed status to {Task.Status(new_status).label}.", new_status
     )

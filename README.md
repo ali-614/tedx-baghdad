@@ -14,12 +14,26 @@ No paid services: notifications are in-app plus email over any free SMTP account
 | Who | Can do |
 |---|---|
 | **Organizer** | Everything: all teams, all members, all tasks. Creates teams, adds leaders. |
-| **Team leader** | Adds volunteers to *their own* team, edits them, creates / edits / deletes their team's tasks, assigns one or more volunteers to each task, follows up on any task in their team. |
-| **Volunteer** | Sees the member directory and their team's tasks, posts follow-ups and changes status on tasks they are assigned to, edits their own profile. |
+| **Team leader** | Adds volunteers to *their own* team, edits them, creates / edits / deletes their team's tasks, assigns one or more volunteers to each task, follows up on any task in their team, and is the only one (with organizers) who **marks tasks Done or reopens them**. |
+| **Volunteer** | Sees the member directory and their team's tasks, posts follow-ups on tasks they are assigned to, moves them between To do / In progress / Blocked, and **sends them for review** when finished. Edits their own profile. |
+
+### Task actions in detail
+
+| Action | Organizer | Team leader (own team) | Assigned volunteer | Other volunteer in team |
+|---|:-:|:-:|:-:|:-:|
+| See the team's tasks | ✓ | ✓ | ✓ | ✓ |
+| Create, edit, delete a task; change deadline or volunteers | ✓ | ✓ | – | – |
+| Post a follow-up | ✓ | ✓ | ✓ | – |
+| Set To do / In progress / Blocked | ✓ | ✓ | ✓ | – |
+| Send for review ("I finished") | ✓ | ✓ | ✓ | – |
+| Mark as Done (approve) | ✓ | ✓ | – | – |
+| Reopen a Done task / send back from review | ✓ | ✓ | – | – |
+
+The rules live in `apps/tasks/permissions.py` (`allowed_statuses`). Tasks waiting for review get no deadline reminders; leaders see them under "Waiting for your review" on the dashboard.
 
 * **Member profile:** photo, name, email, phone, team, role.
 * **Tasks:** title, description, team, one or more assigned volunteers, priority, start date, deadline, status
-  (To do / In progress / Blocked / Done).
+  (To do / In progress / Blocked / Waiting for review / Done).
 * **Follow-ups:** a timeline of progress notes on each task, each one can also change the status.
 * **Notifications:** the "Notifications" link in the top bar plus email, when
   a task is assigned or changed, when someone posts a follow-up, 24 hours before a

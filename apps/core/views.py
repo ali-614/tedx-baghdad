@@ -25,6 +25,7 @@ def dashboard(request):
     }
 
     if user.is_leader or user.is_organizer:
+        context["review_tasks"] = tasks.filter(status=Task.Status.REVIEW).for_display()[:15]
         context["overdue_tasks"] = tasks.overdue().for_display()[:15]
         context["due_soon_tasks"] = tasks.due_soon().for_display()[:15]
         context["stats"] = {

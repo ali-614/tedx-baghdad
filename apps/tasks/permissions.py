@@ -6,8 +6,10 @@ such tasks simply do not exist for them (404).
   * Organizers see and manage every task.
   * Team leaders see and manage the tasks of their own team.
   * Volunteers see their team's tasks (read-only overview) and post
-    follow-ups / change status only on tasks they are assigned to
-    (a task can have several assigned volunteers).
+    follow-ups on tasks they are assigned to (a task can have several
+    assigned volunteers). They move their task between To do, In progress
+    and Blocked, and send it to "Waiting for review" when they finish.
+    Only leaders and organizers mark a task Done or reopen it.
 """
 
 from apps.accounts.models import User
@@ -36,6 +38,27 @@ def can_edit_task(user: User, task: Task) -> bool:
 
 def can_post_follow_up(user: User, task: Task) -> bool:
     return can_edit_task(user, task) or (user.is_active and task.is_assigned_to(user))
+
+
+# Statuses an assigned volunteer may set. "Done" is deliberately missing:
+# a leader approves the work. Reopening a finished task is also leader-only.
+VOLUNTEER_STATUSES = (
+    Task.Status.TODO,
+    Task.Status.IN_PROGRESS,
+    Task.Status.BLOCKED,
+    Task.Status.REVIEW,
+)
+
+
+def allowed_statuses(user: User, task: Task) -> list[str]:
+    """The statuses this user may move the task to (never includes the current one)."""
+    if can_edit_task(user, task):
+        allowed = list(Task.Status.values)
+    elif user.is_active and task.is_assigned_to(user) and task.status != Task.Status.DONE:
+        allowed = list(VOLUNTEER_STATUSES)
+    else:
+        allowed = []
+    return [status for status in allowed if status != task.status]
 
 
 def assignable_members(user: User):

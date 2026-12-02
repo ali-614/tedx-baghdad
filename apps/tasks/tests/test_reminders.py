@@ -48,6 +48,12 @@ class ReminderTests(WorldMixin, TestCase):
         )
         self.assertEqual(recipients, {self.volunteer.pk, self.teammate.pk, self.leader.pk})
 
+    def test_tasks_waiting_for_review_get_no_reminders(self):
+        make_task(self.speakers, self.volunteer, due_in=timedelta(hours=-1), status=Task.Status.REVIEW)
+        make_task(self.speakers, self.volunteer, due_in=timedelta(hours=2), status=Task.Status.REVIEW)
+        result = send_deadline_reminders()
+        self.assertEqual((result.due_soon, result.overdue), (0, 0))
+
     def test_done_and_far_tasks_are_ignored(self):
         make_task(self.speakers, self.volunteer, due_in=timedelta(hours=-1), status=Task.Status.DONE)
         make_task(self.speakers, self.volunteer, due_in=timedelta(days=10))

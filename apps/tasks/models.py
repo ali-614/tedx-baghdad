@@ -11,13 +11,17 @@ class TaskQuerySet(models.QuerySet):
     def open(self):
         return self.exclude(status=Task.Status.DONE)
 
+    def needing_reminders(self):
+        """Tasks still being worked on (finished or submitted tasks get no reminders)."""
+        return self.exclude(status__in=[Task.Status.DONE, Task.Status.REVIEW])
+
     def overdue(self):
-        return self.open().filter(due_at__lte=timezone.now())
+        return self.needing_reminders().filter(due_at__lte=timezone.now())
 
     def due_soon(self):
         now = timezone.now()
         window = timedelta(hours=settings.REMINDER_DUE_SOON_HOURS)
-        return self.open().filter(due_at__gt=now, due_at__lte=now + window)
+        return self.needing_reminders().filter(due_at__gt=now, due_at__lte=now + window)
 
     def for_display(self):
         """Open tasks first (earliest deadline on top), finished tasks last."""
@@ -32,6 +36,7 @@ class Task(models.Model):
         TODO = "todo", "To do"
         IN_PROGRESS = "in_progress", "In progress"
         BLOCKED = "blocked", "Blocked"
+        REVIEW = "review", "Waiting for review"  # volunteer finished; a leader checks it
         DONE = "done", "Done"
 
     class Priority(models.TextChoices):
@@ -101,12 +106,17 @@ class Task(models.Model):
 
     @property
     def is_overdue(self) -> bool:
-        return self.is_open and self.due_at <= timezone.now()
+        """Deadline passed and the work was not finished or submitted for review."""
+        return self.status not in (self.Status.DONE, self.Status.REVIEW) and self.due_at <= timezone.now()
 
     @property
     def is_due_soon(self) -> bool:
         window = timedelta(hours=settings.REMINDER_DUE_SOON_HOURS)
-        return self.is_open and not self.is_overdue and self.due_at <= timezone.now() + window
+        return (
+            self.status not in (self.Status.DONE, self.Status.REVIEW)
+            and not self.is_overdue
+            and self.due_at <= timezone.now() + window
+        )
 
     def set_status(self, status: str) -> None:
         """Change status and keep `completed_at` consistent."""

@@ -173,16 +173,12 @@ class FollowUpPermissionTests(WorldMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(self.task.follow_ups.exists())
 
-    def test_quick_status_marks_done_and_rejects_bad_values(self):
-        self.client.force_login(self.volunteer)
+    def test_quick_status_rejects_bad_values(self):
+        self.client.force_login(self.leader)
         url = reverse("tasks:quick_status", args=[self.task.pk])
-        self.client.post(url, {"status": "nonsense"})
+        self.assertEqual(self.client.post(url, {"status": "nonsense"}).status_code, 403)
         self.task.refresh_from_db()
         self.assertEqual(self.task.status, Task.Status.TODO)
-        self.client.post(url, {"status": "done"})
-        self.task.refresh_from_db()
-        self.assertEqual(self.task.status, Task.Status.DONE)
-        self.assertIsNotNone(self.task.completed_at)
 
     def test_follow_up_text_is_escaped(self):
         self.client.force_login(self.volunteer)
@@ -191,3 +187,82 @@ class FollowUpPermissionTests(WorldMixin, TestCase):
         response = self.client.get(url)
         self.assertNotContains(response, "<script>alert(1)</script>")
         self.assertContains(response, "&lt;script&gt;alert(1)&lt;/script&gt;")
+
+
+class StatusPermissionTests(WorldMixin, TestCase):
+    """Only team leaders and organizers close (Done) or reopen tasks."""
+
+    def quick(self, user, status):
+        self.client.force_login(user)
+        response = self.client.post(reverse("tasks:quick_status", args=[self.task.pk]), {"status": status})
+        self.task.refresh_from_db()
+        return response
+
+    def follow_up(self, user, status):
+        self.client.force_login(user)
+        response = self.client.post(
+            reverse("tasks:detail", args=[self.task.pk]), {"body": "update", "new_status": status}
+        )
+        self.task.refresh_from_db()
+        return response
+
+    def test_volunteer_cannot_mark_done(self):
+        self.assertEqual(self.quick(self.volunteer, "done").status_code, 403)
+        self.assertEqual(self.task.status, Task.Status.TODO)
+
+    def test_volunteer_cannot_mark_done_through_follow_up_form(self):
+        response = self.follow_up(self.volunteer, "done")
+        self.assertIn("new_status", response.context["form"].errors)
+        self.assertEqual(self.task.status, Task.Status.TODO)
+        self.assertFalse(self.task.follow_ups.exists())
+
+    def test_volunteer_cannot_reopen_done_task(self):
+        self.task.set_status(Task.Status.DONE)
+        self.task.save()
+        self.assertEqual(self.quick(self.volunteer, "in_progress").status_code, 403)
+        self.assertEqual(self.task.status, Task.Status.DONE)
+        # The follow-up form no longer offers a status at all, so a forged value is ignored.
+        self.follow_up(self.volunteer, "todo")
+        self.assertEqual(self.task.status, Task.Status.DONE)
+
+    def test_volunteer_moves_own_task_and_submits_for_review(self):
+        self.follow_up(self.volunteer, "in_progress")
+        self.assertEqual(self.task.status, Task.Status.IN_PROGRESS)
+        self.follow_up(self.volunteer, "blocked")
+        self.assertEqual(self.task.status, Task.Status.BLOCKED)
+        self.quick(self.volunteer, "review")
+        self.assertEqual(self.task.status, Task.Status.REVIEW)
+        self.assertIsNone(self.task.completed_at)
+
+    def test_teammate_not_on_task_cannot_change_status(self):
+        self.assertEqual(self.quick(self.teammate, "review").status_code, 403)
+        self.assertEqual(self.task.status, Task.Status.TODO)
+
+    def test_leader_approves_and_reopens(self):
+        self.quick(self.volunteer, "review")
+        self.quick(self.leader, "done")
+        self.assertEqual(self.task.status, Task.Status.DONE)
+        self.assertIsNotNone(self.task.completed_at)
+        self.quick(self.leader, "in_progress")
+        self.assertEqual(self.task.status, Task.Status.IN_PROGRESS)
+        self.assertIsNone(self.task.completed_at)
+
+    def test_other_team_leader_cannot_close(self):
+        self.assertEqual(self.quick(self.other_leader, "done").status_code, 404)
+
+    def test_buttons_match_role(self):
+        url = reverse("tasks:detail", args=[self.task.pk])
+        self.client.force_login(self.volunteer)
+        html = self.client.get(url).content.decode()
+        self.assertIn("send for review", html)
+        self.assertNotIn("Mark as done", html)
+        self.assertNotIn('<option value="done"', html)
+
+        self.client.force_login(self.leader)
+        html = self.client.get(url).content.decode()
+        self.assertIn("Mark as done", html)
+
+        self.client.force_login(self.teammate)
+        html = self.client.get(url).content.decode()
+        self.assertNotIn("send for review", html)
+        self.assertNotIn("Mark as done", html)

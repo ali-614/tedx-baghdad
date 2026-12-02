@@ -63,13 +63,18 @@ class FollowUpForm(BootstrapFormMixin, forms.ModelForm):
         labels = {"body": "Follow-up", "new_status": "Change status to"}
         widgets = {"body": forms.Textarea(attrs={"rows": 3, "placeholder": "What's the progress?"})}
 
-    def __init__(self, *args, task: Task, **kwargs):
+    def __init__(self, *args, task: Task, allowed_statuses: list[str], **kwargs):
         super().__init__(*args, **kwargs)
         self.task = task
-        self.fields["new_status"].required = False
-        self.fields["new_status"].choices = [("", "Keep current status")] + [
-            c for c in Task.Status.choices if c[0] != task.status
-        ]
+        # Only offer (and accept) the statuses this user is allowed to set.
+        # See apps/tasks/permissions.py::allowed_statuses.
+        if allowed_statuses:
+            self.fields["new_status"].required = False
+            self.fields["new_status"].choices = [("", "Keep current status")] + [
+                (value, label) for value, label in Task.Status.choices if value in allowed_statuses
+            ]
+        else:
+            del self.fields["new_status"]
 
     def clean_body(self):
         body = self.cleaned_data["body"].strip()

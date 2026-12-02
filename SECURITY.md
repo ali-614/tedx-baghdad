@@ -27,6 +27,7 @@ so reviewers can check them quickly. Most items have a test in `apps/*/tests/`.
 | Leaders can only create tasks in their own team, and every assigned volunteer must belong to that team | `TaskForm.clean()` (tested with forged POST data) |
 | Leaders cannot set roles or teams, edit other leaders, change login emails or edit other teams | `MemberForm`, `can_edit_member` (tested) |
 | Nobody can change their own role, team or active flag; only superusers edit superusers | `MemberForm`, `can_edit_member` (tested) |
+| Only leaders and organizers mark a task Done or reopen it; volunteers can only set To do / In progress / Blocked / Waiting for review on their own tasks, both in the follow-up form and the one-click buttons | `apps/tasks/permissions.py::allowed_statuses` (tested with forged POST data) |
 | Notifications are always filtered by `recipient=request.user` | `apps/notifications/views.py` (tested) |
 | A member's page only lists tasks the *viewer* may see | `MemberDetailView` (tested) |
 

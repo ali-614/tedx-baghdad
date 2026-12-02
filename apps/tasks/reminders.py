@@ -4,7 +4,7 @@ Deadline reminders. Run every 15 minutes by cron (free, no service needed):
     */15 * * * *  cd /srv/tedx-system && .venv/bin/python manage.py send_deadline_reminders
 
   * "Due soon": the deadline is within REMINDER_DUE_SOON_HOURS -> assigned volunteers.
-  * "Overdue": the deadline has passed and the task is not done
+  * "Overdue": the deadline has passed and the task is not done or waiting for review
                -> assigned volunteers and the team's leaders.
 
 Each reminder is sent once per deadline (moving the deadline re-arms it).
@@ -35,9 +35,7 @@ def send_deadline_reminders(now=None) -> ReminderResult:
     now = now or timezone.now()
     window_end = now + timedelta(hours=settings.REMINDER_DUE_SOON_HOURS)
     result = ReminderResult()
-    open_tasks = (
-        Task.objects.exclude(status=Task.Status.DONE).select_related("team").prefetch_related("assignees")
-    )
+    open_tasks = Task.objects.needing_reminders().select_related("team").prefetch_related("assignees")
 
     with transaction.atomic():
         overdue = open_tasks.select_for_update(skip_locked=True, of=("self",)).filter(

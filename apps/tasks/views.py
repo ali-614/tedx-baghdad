@@ -15,7 +15,9 @@ from .permissions import can_create_tasks, can_edit_task, can_post_follow_up, vi
 
 def get_visible_task_or_404(user, pk) -> Task:
     """The ONLY way views load a single task (prevents IDOR)."""
-    return get_object_or_404(visible_tasks(user).select_related("team", "assignee", "created_by"), pk=pk)
+    return get_object_or_404(
+        visible_tasks(user).select_related("team", "created_by").prefetch_related("assignees"), pk=pk
+    )
 
 
 class TaskListView(LoginRequiredMixin, ListView):
@@ -25,7 +27,7 @@ class TaskListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         user = self.request.user
-        qs = visible_tasks(user).select_related("team", "assignee")
+        qs = visible_tasks(user).select_related("team").prefetch_related("assignees")
         self.filter_form = TaskFilterForm(self.request.GET or None)
         if self.filter_form.is_valid():
             data = self.filter_form.cleaned_data
@@ -38,7 +40,7 @@ class TaskListView(LoginRequiredMixin, ListView):
             if data["team"]:
                 qs = qs.filter(team=data["team"])
             if data["mine"]:
-                qs = qs.filter(assignee=user)
+                qs = qs.filter(assignees=user)
             if data["overdue"]:
                 qs = qs.overdue()
         return qs.for_display()
@@ -69,7 +71,7 @@ class TaskCreateView(LoginRequiredMixin, CreateView):
         initial = super().get_initial()
         assignee = self.request.GET.get("assignee", "")
         if assignee.isdigit():
-            initial["assignee"] = int(assignee)  # only pre-selects; the form validates it
+            initial["assignees"] = [int(assignee)]  # only pre-selects; the form validates it
         return initial
 
     def get_form_kwargs(self):
@@ -77,7 +79,10 @@ class TaskCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         task = services.create_task(form, created_by=self.request.user)
-        messages.success(self.request, f"Task created and {task.assignee.full_name} was notified.")
+        count = task.assignees.count()
+        messages.success(
+            self.request, f"Task created and {count} volunteer{'s' if count != 1 else ''} notified."
+        )
         return redirect(task)
 
 

@@ -15,7 +15,7 @@ class NotificationTests(WorldMixin, TestCase):
                 {
                     "title": "Sound check",
                     "description": "",
-                    "assignee": self.volunteer.pk,
+                    "assignees": [self.volunteer.pk],
                     "priority": "high",
                     "start_date": "",
                     "due_at": "2030-05-01T10:00",
@@ -71,3 +71,48 @@ class NotificationTests(WorldMixin, TestCase):
         theirs.refresh_from_db()
         self.assertTrue(mine.is_read)
         self.assertFalse(theirs.is_read)
+
+    def test_all_assigned_volunteers_notified_on_create(self):
+        self.client.force_login(self.leader)
+        self.client.post(
+            reverse("tasks:create"),
+            {
+                "title": "Stage crew",
+                "description": "",
+                "assignees": [self.volunteer.pk, self.teammate.pk],
+                "priority": "normal",
+                "start_date": "",
+                "due_at": "2030-05-01T10:00",
+            },
+        )
+        recipients = set(
+            Notification.objects.filter(kind="task_assigned").values_list("recipient", flat=True)
+        )
+        self.assertEqual(recipients, {self.volunteer.pk, self.teammate.pk})
+
+    def test_adding_a_volunteer_notifies_only_the_new_one_as_assigned(self):
+        self.client.force_login(self.leader)
+        self.client.post(
+            reverse("tasks:update", args=[self.task.pk]),
+            {
+                "title": self.task.title,
+                "description": "",
+                "assignees": [self.volunteer.pk, self.teammate.pk],
+                "priority": "normal",
+                "start_date": "",
+                "due_at": "2030-05-01T10:00",
+                "status": "todo",
+            },
+        )
+        self.assertEqual(set(self.task.assignees.all()), {self.volunteer, self.teammate})
+        assigned = Notification.objects.filter(kind="task_assigned").values_list("recipient", flat=True)
+        updated = Notification.objects.filter(kind="task_updated").values_list("recipient", flat=True)
+        self.assertEqual(list(assigned), [self.teammate.pk])
+        self.assertEqual(list(updated), [self.volunteer.pk])
+
+    def test_follow_up_notifies_other_volunteers_on_the_task(self):
+        self.task.assignees.add(self.teammate)
+        self.client.force_login(self.volunteer)
+        self.client.post(reverse("tasks:detail", args=[self.task.pk]), {"body": "Venue booked"})
+        recipients = set(Notification.objects.values_list("recipient", flat=True))
+        self.assertEqual(recipients, {self.teammate.pk, self.leader.pk})

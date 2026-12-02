@@ -3,12 +3,12 @@
 <div class="card mb-4">
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Task</th><th>Assignee</th><th>Team</th><th>Deadline</th><th>Status</th></tr></thead>
+      <thead><tr><th>Task</th><th>Assigned to</th><th>Team</th><th>Deadline</th><th>Status</th></tr></thead>
       <tbody>
       {% for task in tasks %}
         <tr>
           <td><a class="fw-semibold" href="{{ task.get_absolute_url }}">{{ task.title }}</a>{% if task.priority == "high" %} <span class="priority-high small">High</span>{% endif %}</td>
-          <td class="text-nowrap">{% avatar task.assignee "sm" %} {{ task.assignee.full_name }}</td>
+          <td>{% include "tasks/_assignees.html" %}</td>
           <td>{{ task.team }}</td>
           <td class="text-nowrap">{% include "tasks/_deadline.html" %}</td>
           <td>{% include "tasks/_status_badge.html" %}</td>

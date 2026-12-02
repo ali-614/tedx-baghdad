@@ -3,9 +3,9 @@ Deadline reminders. Run every 15 minutes by cron (free, no service needed):
 
     */15 * * * *  cd /srv/tedx-system && .venv/bin/python manage.py send_deadline_reminders
 
-  * "Due soon": the deadline is within REMINDER_DUE_SOON_HOURS -> assignee.
+  * "Due soon": the deadline is within REMINDER_DUE_SOON_HOURS -> assigned volunteers.
   * "Overdue": the deadline has passed and the task is not done
-               -> assignee and the team's leaders.
+               -> assigned volunteers and the team's leaders.
 
 Each reminder is sent once per deadline (moving the deadline re-arms it).
 Rows are locked while processing, so two overlapping runs never double-send.
@@ -35,7 +35,9 @@ def send_deadline_reminders(now=None) -> ReminderResult:
     now = now or timezone.now()
     window_end = now + timedelta(hours=settings.REMINDER_DUE_SOON_HOURS)
     result = ReminderResult()
-    open_tasks = Task.objects.exclude(status=Task.Status.DONE).select_related("assignee", "team")
+    open_tasks = (
+        Task.objects.exclude(status=Task.Status.DONE).select_related("team").prefetch_related("assignees")
+    )
 
     with transaction.atomic():
         overdue = open_tasks.select_for_update(skip_locked=True, of=("self",)).filter(
@@ -43,10 +45,12 @@ def send_deadline_reminders(now=None) -> ReminderResult:
         )
         for task in overdue:
             leaders = User.objects.filter(team_id=task.team_id, role=Role.LEADER, is_active=True)
+            assignees = list(task.assignees.all())
+            names = ", ".join(u.full_name for u in assignees) or "nobody"
             notify(
-                [task.assignee, *leaders],
+                [*assignees, *leaders],
                 Notification.Kind.OVERDUE,
-                f"Overdue: {task.title} (assigned to {task.assignee.full_name})",
+                f"Overdue: {task.title} (assigned to {names})",
                 task=task,
             )
             # An overdue task no longer needs a "due soon" reminder either.
@@ -62,7 +66,7 @@ def send_deadline_reminders(now=None) -> ReminderResult:
         for task in due_soon:
             local_due = timezone.localtime(task.due_at).strftime("%a %d %b, %H:%M")
             notify(
-                [task.assignee],
+                task.assignees.all(),
                 Notification.Kind.DUE_SOON,
                 f"Deadline soon: {task.title} is due {local_due}",
                 task=task,

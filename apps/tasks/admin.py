@@ -11,8 +11,9 @@ class FollowUpInline(admin.TabularInline):
 
 @admin.register(Task)
 class TaskAdmin(admin.ModelAdmin):
-    list_display = ["title", "team", "assignee", "status", "priority", "due_at"]
+    list_display = ["title", "team", "status", "priority", "due_at"]
     list_filter = ["status", "priority", "team"]
     search_fields = ["title", "description"]
-    raw_id_fields = ["assignee", "created_by"]
+    raw_id_fields = ["created_by"]
+    filter_horizontal = ["assignees"]
     inlines = [FollowUpInline]

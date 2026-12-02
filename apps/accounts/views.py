@@ -112,7 +112,11 @@ class MemberDetailView(LoginRequiredMixin, DetailView):
         member = self.object
         # Only tasks the *viewer* is allowed to see (prevents data leaks).
         context["tasks"] = (
-            visible_tasks(self.request.user).filter(assignee=member).select_related("team").for_display()[:50]
+            visible_tasks(self.request.user)
+            .filter(assignees=member)
+            .select_related("team")
+            .prefetch_related("assignees")
+            .for_display()[:50]
         )
         context["can_edit"] = can_edit_member(self.request.user, member)
         return context

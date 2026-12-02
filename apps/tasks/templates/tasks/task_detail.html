@@ -50,7 +50,11 @@
     <div class="card mb-3"><div class="card-body">
       <dl class="mb-0">
         <dt>Assigned to</dt>
-        <dd><a href="{{ task.assignee.get_absolute_url }}" class="d-flex align-items-center gap-2">{% avatar task.assignee "sm" %} {{ task.assignee.full_name }}</a></dd>
+        <dd>
+          {% for member in task.assignees.all %}
+            <a href="{{ member.get_absolute_url }}" class="d-flex align-items-center gap-2 mb-1">{% avatar member "sm" %} {{ member.full_name }}</a>
+          {% empty %}<span class="text-muted">Nobody</span>{% endfor %}
+        </dd>
         <dt>Team</dt><dd><a href="{{ task.team.get_absolute_url }}">{{ task.team }}</a></dd>
         <dt>Priority</dt><dd class="{% if task.priority == 'high' %}priority-high{% endif %}">{{ task.get_priority_display }}</dd>
         <dt>Timeline</dt>

@@ -6,7 +6,8 @@ such tasks simply do not exist for them (404).
   * Organizers see and manage every task.
   * Team leaders see and manage the tasks of their own team.
   * Volunteers see their team's tasks (read-only overview) and post
-    follow-ups / change status only on tasks assigned to them.
+    follow-ups / change status only on tasks they are assigned to
+    (a task can have several assigned volunteers).
 """
 
 from apps.accounts.models import User
@@ -34,7 +35,7 @@ def can_edit_task(user: User, task: Task) -> bool:
 
 
 def can_post_follow_up(user: User, task: Task) -> bool:
-    return can_edit_task(user, task) or (user.is_active and task.assignee_id == user.pk)
+    return can_edit_task(user, task) or (user.is_active and task.is_assigned_to(user))
 
 
 def assignable_members(user: User):

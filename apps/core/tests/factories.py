@@ -29,15 +29,17 @@ def make_user(email, role=Role.VOLUNTEER, team=None, **extra):
     )
 
 
-def make_task(team, assignee, created_by=None, due_in=timedelta(days=3), **extra):
-    return Task.objects.create(
+def make_task(team, assignees, created_by=None, due_in=timedelta(days=3), **extra):
+    """`assignees` is one member or a list of members."""
+    task = Task.objects.create(
         title=extra.pop("title", "Book the venue"),
         team=team,
-        assignee=assignee,
         created_by=created_by,
         due_at=timezone.now() + due_in,
         **extra,
     )
+    task.assignees.set(assignees if isinstance(assignees, list | tuple) else [assignees])
+    return task
 
 
 def image_upload(fmt="PNG", size=(50, 50), name="photo.png"):

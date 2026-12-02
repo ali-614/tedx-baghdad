@@ -25,3 +25,7 @@ LOGGING = {
         "django.security": {"handlers": ["null"], "propagate": False},
     },
 }
+
+# Serve static files straight from static/ (no collectstatic needed).
+WHITENOISE_AUTOREFRESH = True
+WHITENOISE_USE_FINDERS = True

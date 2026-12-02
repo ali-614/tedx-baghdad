@@ -14,11 +14,11 @@ No paid services: notifications are in-app plus email over any free SMTP account
 | Who | Can do |
 |---|---|
 | **Organizer** | Everything: all teams, all members, all tasks. Creates teams, adds leaders. |
-| **Team leader** | Adds volunteers to *their own* team, edits them, creates / edits / deletes their team's tasks, follows up on any task in their team. |
-| **Volunteer** | Sees the member directory and their team's tasks, posts follow-ups and changes status on tasks assigned to them, edits their own profile. |
+| **Team leader** | Adds volunteers to *their own* team, edits them, creates / edits / deletes their team's tasks, assigns one or more volunteers to each task, follows up on any task in their team. |
+| **Volunteer** | Sees the member directory and their team's tasks, posts follow-ups and changes status on tasks they are assigned to, edits their own profile. |
 
 * **Member profile:** photo, name, email, phone, team, role.
-* **Tasks:** title, description, team, assignee, priority, start date, deadline, status
+* **Tasks:** title, description, team, one or more assigned volunteers, priority, start date, deadline, status
   (To do / In progress / Blocked / Done).
 * **Follow-ups:** a timeline of progress notes on each task, each one can also change the status.
 * **Notifications:** the "Notifications" link in the top bar plus email, when
@@ -114,7 +114,7 @@ instead of being sent. To try reminders, run `python manage.py send_deadline_rem
 ## Tests and code checks
 
 ```bash
-python manage.py test        # 70+ tests, uses PostgreSQL and the test settings
+python manage.py test        # about 80 tests, uses PostgreSQL and the test settings
 ruff check .                 # lint (style, bugs, common security mistakes)
 ruff format --check .        # formatting
 ```
@@ -174,12 +174,11 @@ HTTPS/HSTS/secure cookies in production.
 
 These were decided without asking; each is easy to change:
 
-1. **One assignee per task.** For group work, create one task per person.
-2. **Volunteers can see all tasks of their own team** (read only), not other teams'.
-3. **Team leaders can add volunteers** to their own team (not only organizers).
-4. **Everyone logged in sees the member directory** with emails and phones,
+1. **Volunteers can see all tasks of their own team** (read only), not other teams'.
+2. **Team leaders can add volunteers** to their own team (not only organizers).
+3. **Everyone logged in sees the member directory** with emails and phones,
    following the "everyone has an overview" note in the plan.
-5. **"Due soon" means 24 hours** before the deadline (`REMINDER_DUE_SOON_HOURS`).
-6. **English interface** and Baghdad time zone. Arabic can be added with Django's translation system.
-7. **Telegram notifications** are not included yet; `apps/notifications/services.py`
+4. **"Due soon" means 24 hours** before the deadline (`REMINDER_DUE_SOON_HOURS`).
+5. **English interface** and Baghdad time zone. Arabic can be added with Django's translation system.
+6. **Telegram notifications** are not included yet; `apps/notifications/services.py`
    is the single place to add another channel.

@@ -45,7 +45,7 @@ class TaskCreatePermissionTests(WorldMixin, TestCase):
         data = {
             "title": "Print badges",
             "description": "",
-            "assignee": self.volunteer.pk,
+            "assignees": [self.volunteer.pk],
             "priority": "normal",
             "start_date": "",
             "due_at": "2030-01-10T18:00",
@@ -70,9 +70,11 @@ class TaskCreatePermissionTests(WorldMixin, TestCase):
 
     def test_leader_cannot_assign_other_teams_member(self):
         self.client.force_login(self.leader)
-        response = self.client.post(reverse("tasks:create"), self.form_data(assignee=self.other_volunteer.pk))
+        response = self.client.post(
+            reverse("tasks:create"), self.form_data(assignees=[self.other_volunteer.pk])
+        )
         self.assertEqual(response.status_code, 200)
-        self.assertIn("assignee", response.context["form"].errors)
+        self.assertIn("assignees", response.context["form"].errors)
         self.assertFalse(Task.objects.filter(title="Print badges").exists())
 
     def test_leader_cannot_inject_other_team(self):
@@ -83,10 +85,32 @@ class TaskCreatePermissionTests(WorldMixin, TestCase):
     def test_organizer_assignee_must_match_team(self):
         self.client.force_login(self.organizer)
         response = self.client.post(
-            reverse("tasks:create"), self.form_data(team=self.media.pk, assignee=self.volunteer.pk)
+            reverse("tasks:create"),
+            self.form_data(team=self.media.pk, assignees=[self.other_volunteer.pk, self.volunteer.pk]),
         )
         self.assertEqual(response.status_code, 200)
-        self.assertIn("assignee", response.context["form"].errors)
+        self.assertIn("assignees", response.context["form"].errors)
+
+    def test_task_needs_at_least_one_volunteer(self):
+        self.client.force_login(self.leader)
+        response = self.client.post(reverse("tasks:create"), self.form_data(assignees=[]))
+        self.assertIn("assignees", response.context["form"].errors)
+
+    def test_leader_assigns_several_volunteers(self):
+        self.client.force_login(self.leader)
+        self.client.post(
+            reverse("tasks:create"), self.form_data(assignees=[self.volunteer.pk, self.teammate.pk])
+        )
+        task = Task.objects.get(title="Print badges")
+        self.assertEqual(set(task.assignees.all()), {self.volunteer, self.teammate})
+
+    def test_leader_cannot_slip_outsider_into_volunteer_list(self):
+        self.client.force_login(self.leader)
+        response = self.client.post(
+            reverse("tasks:create"), self.form_data(assignees=[self.volunteer.pk, self.other_volunteer.pk])
+        )
+        self.assertIn("assignees", response.context["form"].errors)
+        self.assertFalse(Task.objects.filter(title="Print badges").exists())
 
     def test_start_date_after_deadline_rejected(self):
         self.client.force_login(self.leader)
@@ -125,6 +149,12 @@ class FollowUpPermissionTests(WorldMixin, TestCase):
         self.task.refresh_from_db()
         self.assertEqual(self.task.status, Task.Status.IN_PROGRESS)
         self.assertEqual(self.task.follow_ups.get().body, "Called the venue")
+
+    def test_every_assigned_volunteer_can_post(self):
+        self.task.assignees.add(self.teammate)
+        self.client.force_login(self.teammate)
+        self.client.post(reverse("tasks:detail", args=[self.task.pk]), {"body": "I'll bring the cables"})
+        self.assertEqual(self.task.follow_ups.get().author, self.teammate)
 
     def test_teammate_cannot_post_on_someone_elses_task(self):
         self.client.force_login(self.teammate)

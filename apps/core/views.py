@@ -17,10 +17,10 @@ def dashboard(request):
       * organizers: a per-team overview of every team
     """
     user = request.user
-    tasks = visible_tasks(user).select_related("team", "assignee")
+    tasks = visible_tasks(user).select_related("team").prefetch_related("assignees")
 
     context = {
-        "my_tasks": tasks.filter(assignee=user).open().for_display()[:20],
+        "my_tasks": tasks.filter(assignees=user).open().for_display()[:20],
         "can_create": can_create_tasks(user),
     }
 

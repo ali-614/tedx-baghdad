@@ -24,7 +24,7 @@ so reviewers can check them quickly. Most items have a test in `apps/*/tests/`.
 | Every page except login/reset requires login | `LoginRequiredMixin` / `@login_required` (tested for every URL) |
 | All access rules in one small file per app | `apps/*/permissions.py` |
 | Tasks are always loaded through `visible_tasks(user)`; other teams' tasks return 404 (no IDOR) | `apps/tasks/views.py::get_visible_task_or_404` (tested) |
-| Leaders can only create tasks in their own team, only for their own team members | `TaskForm` + `Task.clean()` (tested with forged POST data) |
+| Leaders can only create tasks in their own team, and every assigned volunteer must belong to that team | `TaskForm.clean()` (tested with forged POST data) |
 | Leaders cannot set roles or teams, edit other leaders, change login emails or edit other teams | `MemberForm`, `can_edit_member` (tested) |
 | Nobody can change their own role, team or active flag; only superusers edit superusers | `MemberForm`, `can_edit_member` (tested) |
 | Notifications are always filtered by `recipient=request.user` | `apps/notifications/views.py` (tested) |

@@ -99,14 +99,15 @@ class Command(BaseCommand):
                 task = Task.objects.create(
                     title=title,
                     team=team,
-                    assignee=rng.choice(volunteers),
                     created_by=leader,
                     due_at=now + timedelta(hours=rng.randint(-48, 24 * 14)),
                     start_date=timezone.localdate(now),
                     priority=rng.choice(Task.Priority.values),
                     status=rng.choice([Task.Status.TODO, Task.Status.IN_PROGRESS, Task.Status.DONE]),
                 )
-                FollowUp.objects.create(task=task, author=task.assignee, body="Started working on this.")
+                helpers = rng.sample(volunteers, rng.randint(1, 3))
+                task.assignees.set(helpers)
+                FollowUp.objects.create(task=task, author=helpers[0], body="Started working on this.")
 
         self.stdout.write(
             self.style.SUCCESS(

@@ -38,6 +38,16 @@ class ReminderTests(WorldMixin, TestCase):
         self.assertEqual(recipients, {self.volunteer.pk, self.leader.pk})
         self.assertEqual(send_deadline_reminders().overdue, 0)
 
+    def test_reminders_reach_every_assigned_volunteer(self):
+        task = make_task(
+            self.speakers, [self.volunteer, self.teammate], due_in=timedelta(hours=-1), title="Late"
+        )
+        send_deadline_reminders()
+        recipients = set(
+            Notification.objects.filter(task=task, kind="overdue").values_list("recipient", flat=True)
+        )
+        self.assertEqual(recipients, {self.volunteer.pk, self.teammate.pk, self.leader.pk})
+
     def test_done_and_far_tasks_are_ignored(self):
         make_task(self.speakers, self.volunteer, due_in=timedelta(hours=-1), status=Task.Status.DONE)
         make_task(self.speakers, self.volunteer, due_in=timedelta(days=10))
@@ -57,7 +67,7 @@ class ReminderTests(WorldMixin, TestCase):
             {
                 "title": task.title,
                 "description": "",
-                "assignee": self.volunteer.pk,
+                "assignees": [self.volunteer.pk],
                 "priority": "normal",
                 "start_date": "",
                 "due_at": new_due,

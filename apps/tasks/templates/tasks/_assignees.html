@@ -1,0 +1,4 @@
+{% load members %}{# Compact list of a task's volunteers: first two names, then "+N". #}
+<span class="d-inline-flex align-items-center gap-1 flex-wrap">
+{% for member in task.assignees.all %}{% if forloop.counter <= 2 %}<span class="text-nowrap">{% avatar member "sm" %} {{ member.full_name }}</span>{% elif forloop.counter == 3 %}<span class="badge text-bg-light">+{{ forloop.revcounter }}</span>{% endif %}{% empty %}<span class="text-muted">Nobody</span>{% endfor %}
+</span>

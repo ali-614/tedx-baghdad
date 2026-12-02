@@ -17,19 +17,24 @@ class TaskForm(BootstrapFormMixin, forms.ModelForm):
 
     class Meta:
         model = Task
-        fields = ["title", "description", "team", "assignee", "priority", "start_date", "due_at", "status"]
+        fields = ["title", "description", "team", "assignees", "priority", "start_date", "due_at", "status"]
         widgets = {
             "description": forms.Textarea(attrs={"rows": 5}),
             "start_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "due_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+            "assignees": forms.CheckboxSelectMultiple,
         }
-        help_texts = {"due_at": "Reminders are sent before this time and when it passes."}
+        labels = {"assignees": "Assigned volunteers"}
+        help_texts = {
+            "due_at": "Reminders are sent before this time and when it passes.",
+            "assignees": "Pick one or more members of the task's team.",
+        }
 
     def __init__(self, *args, editor, **kwargs):
         super().__init__(*args, **kwargs)
         self.editor = editor
-        self.fields["assignee"].queryset = assignable_members(editor).order_by("team__name", "full_name")
-        self.fields["assignee"].label_from_instance = lambda m: f"{m.full_name} ({m.team})"
+        self.fields["assignees"].queryset = assignable_members(editor).order_by("team__name", "full_name")
+        self.fields["assignees"].label_from_instance = lambda m: f"{m.full_name} ({m.team})"
 
         if editor.is_organizer:
             self.fields["team"].queryset = Team.objects.all()
@@ -44,9 +49,10 @@ class TaskForm(BootstrapFormMixin, forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         team = cleaned.get("team") if "team" in self.fields else self.editor.team
-        assignee = cleaned.get("assignee")
-        if team and assignee and assignee.team_id != team.pk:
-            self.add_error("assignee", "Pick a member of the selected team.")
+        outsiders = [m for m in cleaned.get("assignees") or [] if m.team_id != getattr(team, "pk", None)]
+        if team and outsiders:
+            names = ", ".join(m.full_name for m in outsiders)
+            self.add_error("assignees", f"Only members of {team} can be assigned (not: {names}).")
         return cleaned
 
 

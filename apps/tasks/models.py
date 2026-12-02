@@ -26,7 +26,7 @@ class TaskQuerySet(models.QuerySet):
 
 
 class Task(models.Model):
-    """A piece of work a team leader gives to one member of their team."""
+    """A piece of work a team leader gives to one or more members of their team."""
 
     class Status(models.TextChoices):
         TODO = "todo", "To do"
@@ -42,8 +42,10 @@ class Task(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True, max_length=5000)
     team = models.ForeignKey("teams.Team", on_delete=models.PROTECT, related_name="tasks")
-    assignee = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="assigned_tasks"
+    assignees = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        related_name="assigned_tasks",
+        help_text="Volunteers working on this task. They must be members of the task's team.",
     )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -73,7 +75,6 @@ class Task(models.Model):
         ordering = ["due_at"]
         indexes = [
             models.Index(fields=["team", "status"]),
-            models.Index(fields=["assignee", "status"]),
             models.Index(fields=["status", "due_at"]),
         ]
 
@@ -85,10 +86,12 @@ class Task(models.Model):
 
     def clean(self):
         super().clean()
-        if self.assignee_id and self.team_id and self.assignee.team_id != self.team_id:
-            raise ValidationError({"assignee": "The assignee must be a member of the task's team."})
         if self.start_date and self.due_at and self.start_date > timezone.localdate(self.due_at):
             raise ValidationError({"start_date": "The start date must be on or before the deadline."})
+
+    def is_assigned_to(self, user) -> bool:
+        # Iterating .all() reuses prefetched assignees instead of a new query.
+        return any(member.pk == user.pk for member in self.assignees.all())
 
     # --- State helpers -------------------------------------------------------
 
